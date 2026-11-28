@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { answerText, buildResponsePdf, computePhotoHeight, pdfFilename } from "@earcanjos/form-export/pdf";
+import { answerText, buildResponsePdf, computePhotoHeight, pdfFilename } from "@earcanjos/form-pdf";
 import type { Response, SurveyDefinition } from "@earcanjos/form-types";
 import * as images from "@earcanjos/form-media/images";
 

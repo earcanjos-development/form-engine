@@ -1,0 +1,32 @@
+{
+  "name": "@earcanjos/form-zip",
+  "version": "0.1.1",
+  "description": "Survey ZIP export/import (fflate) with hostile-archive validation",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "*.ts",
+    "!*.test.ts",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/zip.js",
+  "types": "./dist/zip.d.ts",
+  "exports": {
+    ".": {
+      "@earcanjos/source": "./zip.ts",
+      "types": "./dist/zip.d.ts",
+      "default": "./dist/zip.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@earcanjos/form-types": "^0.1.1",
+    "@earcanjos/form-media": "^0.1.1",
+    "fflate": "^0.8.3"
+  }
+}

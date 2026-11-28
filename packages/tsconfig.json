@@ -14,10 +14,13 @@
       "path": "./form-geo"
     },
     {
-      "path": "./form-export"
+      "path": "./forms"
     },
     {
-      "path": "./forms"
+      "path": "./form-zip"
+    },
+    {
+      "path": "./form-pdf"
     }
   ]
 }

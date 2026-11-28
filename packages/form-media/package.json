@@ -1,6 +1,6 @@
 {
   "name": "@earcanjos/form-media",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Media pipeline: image format sniffing, canvas compression, filename sanitization, download helpers",
   "license": "MIT",
   "files": [
@@ -45,6 +45,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@earcanjos/form-types": "^0.1.0"
+    "@earcanjos/form-types": "^0.1.1"
   }
 }

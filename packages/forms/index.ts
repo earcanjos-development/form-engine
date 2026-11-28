@@ -16,5 +16,5 @@ export * from "@earcanjos/form-media/images";
 export * from "@earcanjos/form-media/filename";
 export * from "@earcanjos/form-geo/geo";
 export * from "@earcanjos/form-geo/tile-cache";
-export * from "@earcanjos/form-export/zip";
-export * from "@earcanjos/form-export/pdf";
+export * from "@earcanjos/form-zip";
+export * from "@earcanjos/form-pdf";

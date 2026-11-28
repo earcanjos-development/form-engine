@@ -25,7 +25,10 @@
       "path": "../form-geo"
     },
     {
-      "path": "../form-export"
+      "path": "../form-zip"
+    },
+    {
+      "path": "../form-pdf"
     }
   ]
 }

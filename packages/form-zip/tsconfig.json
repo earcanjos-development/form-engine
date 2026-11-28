@@ -1,0 +1,22 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "."
+  },
+  "include": [
+    "*.ts"
+  ],
+  "exclude": [
+    "*.test.ts",
+    "dist"
+  ],
+  "references": [
+    {
+      "path": "../form-types"
+    },
+    {
+      "path": "../form-media"
+    }
+  ]
+}
