@@ -1,0 +1,52 @@
+{
+  "name": "@earcanjos/form-export",
+  "version": "0.1.0",
+  "description": "Survey archives: ZIP (fflate) and PDF (jsPDF) export/import with hostile-input validation",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "*.ts",
+    "!*.test.ts",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/zip.js",
+  "types": "./dist/zip.d.ts",
+  "exports": {
+    "./zip": {
+      "@earcanjos/source": "./zip.ts",
+      "types": "./dist/zip.d.ts",
+      "default": "./dist/zip.js"
+    },
+    "./pdf": {
+      "@earcanjos/source": "./pdf.ts",
+      "types": "./dist/pdf.d.ts",
+      "default": "./dist/pdf.js"
+    },
+    ".": {
+      "@earcanjos/source": "./zip.ts",
+      "types": "./dist/zip.d.ts",
+      "default": "./dist/zip.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@earcanjos/form-types": "^0.1.0",
+    "@earcanjos/form-core": "^0.1.0",
+    "@earcanjos/form-media": "^0.1.0",
+    "@earcanjos/form-geo": "^0.1.0",
+    "fflate": "^0.8.3"
+  },
+  "peerDependencies": {
+    "jspdf": "^2.5.0 || ^3.0.0 || ^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "jspdf": {
+      "optional": true
+    }
+  }
+}

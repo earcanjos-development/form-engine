@@ -1,0 +1,143 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { captureImage, validateImage, compressImage, decodeImageDimensions } from "./images";
+import { ImageAttachment } from "@earcanjos/form-types";
+
+describe("Task #5: Image Capture", () => {
+  let mockCanvas: HTMLCanvasElement;
+
+  beforeEach(() => {
+    // Create mock canvas for testing
+    mockCanvas = document.createElement("canvas");
+    mockCanvas.width = 100;
+    mockCanvas.height = 100;
+  });
+
+  describe("captureImage", () => {
+    it("should capture and convert image to base64", async () => {
+      const file = new File(["test image data"], "test.jpg", { type: "image/jpeg" });
+      const result = await captureImage(file);
+
+      expect(result).toHaveProperty("base64");
+      expect(result).toHaveProperty("mimeType");
+      expect(result).toHaveProperty("size");
+      expect(result.mimeType).toBe("image/jpeg");
+    });
+
+    it("should include metadata", async () => {
+      const file = new File(["test"], "test.png", { type: "image/png" });
+      const result = await captureImage(file);
+
+      expect(result.size).toBe(4); // File size in bytes
+      expect(result.base64).toMatch(/^data:image\/png;base64,/);
+    });
+
+    it("should handle different image formats", async () => {
+      const jpegFile = new File([], "test.jpg", { type: "image/jpeg" });
+      const pngFile = new File([], "test.png", { type: "image/png" });
+
+      const jpeg = await captureImage(jpegFile);
+      const png = await captureImage(pngFile);
+
+      expect(jpeg.mimeType).toBe("image/jpeg");
+      expect(png.mimeType).toBe("image/png");
+    });
+  });
+
+  describe("validateImage", () => {
+    it("should accept valid image files", () => {
+      const file = new File([], "test.jpg", { type: "image/jpeg" });
+      expect(() => validateImage(file)).not.toThrow();
+    });
+
+    it("should reject files over 5MB", () => {
+      const largeData = new Uint8Array(6 * 1024 * 1024); // 6MB
+      const file = new File([largeData], "large.jpg", { type: "image/jpeg" });
+
+      expect(() => validateImage(file)).toThrow("File too large");
+    });
+
+    it("should reject non-image files", () => {
+      const file = new File([], "test.txt", { type: "text/plain" });
+      expect(() => validateImage(file)).toThrow("Invalid file type");
+    });
+
+    it("should accept PNG and JPEG", () => {
+      const png = new File([], "test.png", { type: "image/png" });
+      const jpeg = new File([], "test.jpg", { type: "image/jpeg" });
+
+      expect(() => validateImage(png)).not.toThrow();
+      expect(() => validateImage(jpeg)).not.toThrow();
+    });
+  });
+
+  describe("compressImage", () => {
+    it("should compress image to base64", async () => {
+      const file = new File(["test image"], "test.jpg", { type: "image/jpeg" });
+      const compressed = await compressImage(file, 0.8);
+
+      expect(compressed).toMatch(/^data:image\/jpeg;base64,/);
+    });
+
+    it("should respect quality parameter", async () => {
+      const file = new File(["x".repeat(1000)], "test.jpg", { type: "image/jpeg" });
+
+      const highQuality = await compressImage(file, 0.9);
+      const lowQuality = await compressImage(file, 0.5);
+
+      // Lower quality = smaller base64
+      expect(lowQuality.length).toBeLessThanOrEqual(highQuality.length);
+    });
+  });
+
+  describe("ImageAttachment", () => {
+    it("should create valid ImageAttachment", async () => {
+      const file = new File(["test"], "test.jpg", { type: "image/jpeg" });
+      const attachment = await captureImage(file);
+
+      const imageAttachment: ImageAttachment = {
+        id: "img-1",
+        questionId: "q20",
+        base64: attachment.base64,
+        mimeType: attachment.mimeType,
+        timestamp: new Date(),
+        size: attachment.size,
+      };
+
+      expect(imageAttachment.id).toBeDefined();
+      expect(imageAttachment.base64).toBeTruthy();
+    });
+  });
+});
+
+describe("decodeImageDimensions", () => {
+  it("returns 4:3 fallback for invalid data URL", async () => {
+    const result = await decodeImageDimensions("not-a-data-url");
+    expect(result).toEqual({ width: 4, height: 3 });
+  });
+
+  it("returns 4:3 fallback for empty data URL", async () => {
+    const result = await decodeImageDimensions("data:image/jpeg;base64,");
+    expect(result).toEqual({ width: 4, height: 3 });
+  });
+
+  it("returns 4:3 fallback for malformed base64", async () => {
+    const result = await decodeImageDimensions("data:image/jpeg;base64,!!!invalid!!!");
+    expect(result).toEqual({ width: 4, height: 3 });
+  });
+
+  it("accepts valid JPEG data URL format", async () => {
+    const tinyPng =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    const result = await decodeImageDimensions(tinyPng);
+    expect(result.width).toBeGreaterThanOrEqual(1);
+    expect(result.height).toBeGreaterThanOrEqual(1);
+  });
+
+  it("returns valid dimensions for a minimal 1x1 PNG", async () => {
+    const png1x1 =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQI12NgAAIABQABNjN9GQAAAABJRU5ErkJggg==";
+    const result = await decodeImageDimensions(png1x1);
+    expect(result.width).toBeGreaterThanOrEqual(1);
+    expect(result.height).toBeGreaterThanOrEqual(1);
+  });
+});

@@ -1,0 +1,40 @@
+{
+  "name": "@earcanjos/form-geo",
+  "version": "0.1.0",
+  "description": "Geolocation capture, static OSM map maths, share links, offline tile cache",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "*.ts",
+    "!*.test.ts",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/geo.js",
+  "types": "./dist/geo.d.ts",
+  "exports": {
+    "./geo": {
+      "@earcanjos/source": "./geo.ts",
+      "types": "./dist/geo.d.ts",
+      "default": "./dist/geo.js"
+    },
+    "./tile-cache": {
+      "@earcanjos/source": "./tile-cache.ts",
+      "types": "./dist/tile-cache.d.ts",
+      "default": "./dist/tile-cache.js"
+    },
+    ".": {
+      "@earcanjos/source": "./geo.ts",
+      "types": "./dist/geo.d.ts",
+      "default": "./dist/geo.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@earcanjos/form-types": "^0.1.0"
+  }
+}

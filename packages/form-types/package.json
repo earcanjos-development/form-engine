@@ -1,0 +1,55 @@
+{
+  "name": "@earcanjos/form-types",
+  "version": "0.1.0",
+  "description": "Shared domain types and Zod schemas (Survey, Question, Response, GeoPoint, SurveyInstance) plus ISO-date validation",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "*.ts",
+    "!*.test.ts",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./index": {
+      "@earcanjos/source": "./index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./models": {
+      "@earcanjos/source": "./models.ts",
+      "types": "./dist/models.d.ts",
+      "default": "./dist/models.js"
+    },
+    "./schemas": {
+      "@earcanjos/source": "./schemas.ts",
+      "types": "./dist/schemas.d.ts",
+      "default": "./dist/schemas.js"
+    },
+    "./instance": {
+      "@earcanjos/source": "./instance.ts",
+      "types": "./dist/instance.d.ts",
+      "default": "./dist/instance.js"
+    },
+    "./iso-date": {
+      "@earcanjos/source": "./iso-date.ts",
+      "types": "./dist/iso-date.d.ts",
+      "default": "./dist/iso-date.js"
+    },
+    ".": {
+      "@earcanjos/source": "./index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  }
+}

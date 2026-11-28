@@ -1,0 +1,50 @@
+{
+  "name": "@earcanjos/form-media",
+  "version": "0.1.0",
+  "description": "Media pipeline: image format sniffing, canvas compression, filename sanitization, download helpers",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "*.ts",
+    "!*.test.ts",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/image-format.js",
+  "types": "./dist/image-format.d.ts",
+  "exports": {
+    "./image-format": {
+      "@earcanjos/source": "./image-format.ts",
+      "types": "./dist/image-format.d.ts",
+      "default": "./dist/image-format.js"
+    },
+    "./images": {
+      "@earcanjos/source": "./images.ts",
+      "types": "./dist/images.d.ts",
+      "default": "./dist/images.js"
+    },
+    "./filename": {
+      "@earcanjos/source": "./filename.ts",
+      "types": "./dist/filename.d.ts",
+      "default": "./dist/filename.js"
+    },
+    "./export": {
+      "@earcanjos/source": "./export.ts",
+      "types": "./dist/export.d.ts",
+      "default": "./dist/export.js"
+    },
+    ".": {
+      "@earcanjos/source": "./image-format.ts",
+      "types": "./dist/image-format.d.ts",
+      "default": "./dist/image-format.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@earcanjos/form-types": "^0.1.0"
+  }
+}

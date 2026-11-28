@@ -1,0 +1,23 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./form-types"
+    },
+    {
+      "path": "./form-core"
+    },
+    {
+      "path": "./form-media"
+    },
+    {
+      "path": "./form-geo"
+    },
+    {
+      "path": "./form-export"
+    },
+    {
+      "path": "./forms"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "name": "@earcanjos/form-core",
+  "version": "0.1.0",
+  "description": "Questionnaire engine core: branching, answers, locale remap, survey files, management, migration, roles, build identity, contrast, export helpers",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "*.ts",
+    "!*.test.ts",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/branching.js",
+  "types": "./dist/branching.d.ts",
+  "exports": {
+    "./branching": {
+      "@earcanjos/source": "./branching.ts",
+      "types": "./dist/branching.d.ts",
+      "default": "./dist/branching.js"
+    },
+    "./answers": {
+      "@earcanjos/source": "./answers.ts",
+      "types": "./dist/answers.d.ts",
+      "default": "./dist/answers.js"
+    },
+    "./locale-answers": {
+      "@earcanjos/source": "./locale-answers.ts",
+      "types": "./dist/locale-answers.d.ts",
+      "default": "./dist/locale-answers.js"
+    },
+    "./survey-files": {
+      "@earcanjos/source": "./survey-files.ts",
+      "types": "./dist/survey-files.d.ts",
+      "default": "./dist/survey-files.js"
+    },
+    "./management": {
+      "@earcanjos/source": "./management.ts",
+      "types": "./dist/management.d.ts",
+      "default": "./dist/management.js"
+    },
+    "./migration": {
+      "@earcanjos/source": "./migration.ts",
+      "types": "./dist/migration.d.ts",
+      "default": "./dist/migration.js"
+    },
+    "./roles": {
+      "@earcanjos/source": "./roles.ts",
+      "types": "./dist/roles.d.ts",
+      "default": "./dist/roles.js"
+    },
+    "./build-identity": {
+      "@earcanjos/source": "./build-identity.ts",
+      "types": "./dist/build-identity.d.ts",
+      "default": "./dist/build-identity.js"
+    },
+    "./contrast": {
+      "@earcanjos/source": "./contrast.ts",
+      "types": "./dist/contrast.d.ts",
+      "default": "./dist/contrast.js"
+    },
+    "./export": {
+      "@earcanjos/source": "./export.ts",
+      "types": "./dist/export.d.ts",
+      "default": "./dist/export.js"
+    },
+    ".": {
+      "@earcanjos/source": "./branching.ts",
+      "types": "./dist/branching.d.ts",
+      "default": "./dist/branching.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@earcanjos/form-types": "^0.1.0"
+  }
+}
