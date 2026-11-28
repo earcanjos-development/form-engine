@@ -1,0 +1,42 @@
+# form-engine — LLM context
+
+Framework-free questionnaire/form engine. TypeScript, zero framework deps (no Vue/React).
+Published as `@earcanjos/*` on npm (v0.1.1). Source: https://github.com/earcanjos-development/form-engine
+
+## Packages
+
+| Package | Purpose | Key exports |
+|---|---|---|
+| @earcanjos/form-types | Domain types + Zod schemas + ISO date | SurveyDefinition, Question, Response, SurveyInstance, GeoPoint, ImageAttachment, AnswerValue, Predicate, SurveySchema, QuestionSchema, ResponseSchema, MAX_CHANGELOG_ENTRIES, isValidIsoCalendarDate |
+| @earcanjos/form-core | Branching, answers, locale, files, management, migration, roles, build-identity, contrast, export | getVisibleQuestions, isQuestionVisible, pruneHiddenAnswers, hasAnswerValue, countMissingRequired, parseLocalizedNumber, remapAnswersToSurvey, appendChangeLog, withChangeLog, changedFields, formatChangelogEntry, changelogFieldLabel, selectDefaultInstances, diffSurveyQuestions, detectSurveyMigration, parseSurveySnapshot, canEdit, getCurrentRole, getCurrentUser, createSurveyInstance, buildSurveySetUrl, parseSurveyFile, shortHash, canonicalJson, contrastRatio, meetsContrast, exportToJSON, generateFilename, downloadBlob |
+| @earcanjos/form-media | Image format sniffing, canvas compression, filename sanitization | sniffImageMime, mimeMatchesSniff, SUPPORTED_IMAGE_MIMES, validateImage, base64Bytes, sanitizeFilename, displayFilename |
+| @earcanjos/form-geo | Geolocation, static OSM maps, share links, tile cache | capturePosition, formatCoordinates, googleMapsUrl, staticMap, tileUrl, canShare, locationShareText, locationsShareText, canShareFiles |
+| @earcanjos/form-zip | ZIP export/import with hostile-archive validation | buildResponseZip, parseResponseZip, ZIP_ENTRY_*, MAX_ZIP_* |
+| @earcanjos/form-pdf | PDF export (jsPDF) | buildResponsePdf, pdfFilename, computePhotoHeight, answerText, PdfLabels |
+| @earcanjos/forms | Umbrella (re-exports all) | everything above |
+
+## Subpath imports (tree-shaking)
+@earcanjos/form-core/branching, /answers, /locale-answers, /survey-files, /management, /migration, /roles, /build-identity, /contrast, /export
+@earcanjos/form-media/image-format, /images, /filename
+@earcanjos/form-geo/geo, /tile-cache
+
+## Install patterns
+- Minimal: `npm install @earcanjos/form-zip` (pulls fflate automatically)
+- Tree-shake: `import { sanitizeFilename } from '@earcanjos/form-media/filename'`
+- Everything: `npm install @earcanjos/forms`
+
+## Heavy deps
+- form-zip → fflate (real dep)
+- form-pdf → jspdf (real dep)
+- form-types → zod
+- others → no heavy deps
+
+## Rules
+- Framework-free: no Vue/React imports. Works in Node, browser, Deno, Bun.
+- Pure functions with injectable deps (labels, storage keys, downloadFn, PdfLabels).
+- Plug/unplug via npm install/uninstall of granular packages.
+- Types-first: Zod schemas in form-types; types derived via z.infer.
+
+## Publish
+- CI: push a `v*` tag → builds, tests, publishes all 7 packages.
+- Local: `OTP=123456 npm run publish:local`
