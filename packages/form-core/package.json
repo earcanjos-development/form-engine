@@ -75,6 +75,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@earcanjos/form-types": "^0.1.0"
+    "@earcanjos/form-types": "^0.1.0",
+    "@earcanjos/form-media": "^0.1.0"
   }
 }
