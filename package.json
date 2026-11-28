@@ -11,7 +11,8 @@
     "build": "npm run build:packages",
     "build:packages": "tsc -b packages",
     "test": "vitest run",
-    "typecheck": "tsc -b packages"
+    "typecheck": "tsc -b packages",
+    "publish:local": "for d in packages/form-* packages/forms; do (cd \"$d\" && npm publish --access public --otp=\"${OTP}\"); done"
   },
   "devDependencies": {
     "fflate": "^0.8.3",
