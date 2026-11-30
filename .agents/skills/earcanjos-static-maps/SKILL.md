@@ -32,7 +32,23 @@ user which happened.
 
 ## In code
 
-In a JS or TS app, import these from the published packages (earcanjos-development/form-engine, framework-free) instead of writing them again. The package is the code; this skill is the why. Each subpath import pulls in only that module.
+Published by earcanjos-development/form-engine (framework-free): `@earcanjos/form-geo/geo` and `/tile-cache`.
+Their functions and limits are listed in form-engine's `llms.txt` and in each
+package's `README.md`: import them, do not write them again. This skill says
+why the pattern matters; the package is the code and documents itself.
 
-- `@earcanjos/form-geo/geo`: `staticMap`, `tileUrl`, `toTileCoordinates`, `googleMapsUrl`, `capturePosition`, `shareLocations`, `canShare`
-- `@earcanjos/form-geo/tile-cache`: `cachedTileUrl`, `rememberTile` (Cache API, degrades to the network URL)
+## Web platform guidance
+
+Before writing the browser code, check current guidance for the Cache API, geolocation and the Web Share API with
+`mwg-modern-web-guidance` (GoogleChrome/modern-web-guidance, installed unedited).
+When its `npx` search cannot run, `earcanjos-modern-web-guidance-offline` reads
+its bundled guides. If either is missing, install them from the project root:
+
+```sh
+npm run skills:add -- GoogleChrome/modern-web-guidance --skill modern-web-guidance --rename mwg-modern-web-guidance -y
+npm run skills:add -- earcanjos-development/skills --skill modern-web-guidance-offline --rename earcanjos-modern-web-guidance-offline -y
+```
+
+Without the `skills:*` scripts, run `DISABLE_TELEMETRY=1 npx skills add` with the
+same arguments plus `--agent <agents>`. Both then sit in the project's
+`skills-lock.json`, so `skills:restore` brings them back.

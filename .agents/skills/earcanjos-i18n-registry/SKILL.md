@@ -31,8 +31,25 @@ matching is built from the registry's suffix list, so adding a language never ed
 
 ## In code
 
-In a JS or TS app, import these from the published packages (earcanjos-development/form-engine, framework-free) instead of writing them again. The package is the code; this skill is the why. Each subpath import pulls in only that module.
-
-- `@earcanjos/form-core/survey-files`: `surveyFileForLocale`, `surveyFileFor` (content file names from the locale suffix)
+Published by earcanjos-development/form-engine (framework-free): `@earcanjos/form-core/survey-files`.
+Their functions and limits are listed in form-engine's `llms.txt` and in each
+package's `README.md`: import them, do not write them again. This skill says
+why the pattern matters; the package is the code and documents itself.
 
 The registry, `t()` and the orphan test stay in the app: they depend on its message files.
+
+## Web platform guidance
+
+Before writing the browser code, check current guidance for `lang` and `dir`, and `Intl` with
+`mwg-modern-web-guidance` (GoogleChrome/modern-web-guidance, installed unedited).
+When its `npx` search cannot run, `earcanjos-modern-web-guidance-offline` reads
+its bundled guides. If either is missing, install them from the project root:
+
+```sh
+npm run skills:add -- GoogleChrome/modern-web-guidance --skill modern-web-guidance --rename mwg-modern-web-guidance -y
+npm run skills:add -- earcanjos-development/skills --skill modern-web-guidance-offline --rename earcanjos-modern-web-guidance-offline -y
+```
+
+Without the `skills:*` scripts, run `DISABLE_TELEMETRY=1 npx skills add` with the
+same arguments plus `--agent <agents>`. Both then sit in the project's
+`skills-lock.json`, so `skills:restore` brings them back.

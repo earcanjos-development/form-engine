@@ -3,18 +3,18 @@
   "skills": {
     "earcanjos-branching-forms": {
       "source": "earcanjos-development/skills",
-      "commit": "e03603053f864cb445ec31625ed132e7e003dc82",
+      "commit": "9f09afb4bac63796385239b2220ec084d624ba53",
       "sourceType": "github",
       "skillPath": "skills/web-pwa/branching-forms/SKILL.md",
-      "computedHash": "00e61effb6f16fb23ddb47767c83f270f7d066306850266522b3a5aefc5ca95b",
+      "computedHash": "2c8a1f16e530648877081fc13f16fa12f3bee859e8a032df6c93b2d1cb7929d1",
       "skillName": "branching-forms"
     },
     "earcanjos-brand-theming": {
       "source": "earcanjos-development/skills",
-      "commit": "e03603053f864cb445ec31625ed132e7e003dc82",
+      "commit": "9f09afb4bac63796385239b2220ec084d624ba53",
       "sourceType": "github",
       "skillPath": "skills/web-pwa/brand-theming/SKILL.md",
-      "computedHash": "ac72878c50af85f374c1e444728d5032ca20dc2eef87853a8b8d8c4c15aaab8e",
+      "computedHash": "66efcbe2e601a40e63a2626f66489a67b724d7a9d2a267f7d0ed18cc03922233",
       "skillName": "brand-theming"
     },
     "earcanjos-fallow-baseline": {
@@ -27,42 +27,42 @@
     },
     "earcanjos-i18n-registry": {
       "source": "earcanjos-development/skills",
-      "commit": "e03603053f864cb445ec31625ed132e7e003dc82",
+      "commit": "9f09afb4bac63796385239b2220ec084d624ba53",
       "sourceType": "github",
       "skillPath": "skills/web-pwa/i18n-registry/SKILL.md",
-      "computedHash": "b6ec67e3b9eced04a6ef17e9cbe0a213f5838c27c94dd6a3737fbebac2055e90",
+      "computedHash": "f15df173b9285b1f264875b557127f1035676e300dd1b9553dfbc5d4488772d9",
       "skillName": "i18n-registry"
     },
     "earcanjos-image-pipeline": {
       "source": "earcanjos-development/skills",
-      "commit": "e03603053f864cb445ec31625ed132e7e003dc82",
+      "commit": "9f09afb4bac63796385239b2220ec084d624ba53",
       "sourceType": "github",
       "skillPath": "skills/web-pwa/image-pipeline/SKILL.md",
-      "computedHash": "62520937448fffb7dc573560ff800f47a037bf92a1b4780021acbd4aff956bfb",
+      "computedHash": "1ab115b5265376bef7711f1586a160177f19ac7bd02ce952a6cf580c9c00164f",
       "skillName": "image-pipeline"
     },
     "earcanjos-modern-web-guidance-offline": {
       "source": "earcanjos-development/skills",
-      "commit": "e03603053f864cb445ec31625ed132e7e003dc82",
+      "commit": "9f09afb4bac63796385239b2220ec084d624ba53",
       "sourceType": "github",
       "skillPath": "skills/web-pwa/modern-web-guidance-offline/SKILL.md",
-      "computedHash": "3b2dcc60199f14121a14525a9727ccf3931a9e649334396807ff1516664639d8",
+      "computedHash": "715ec5a130bb1a515bdcf435257c59812402c0ad06958b9764601880bcea7de2",
       "skillName": "modern-web-guidance-offline"
     },
     "earcanjos-offline-forms": {
       "source": "earcanjos-development/skills",
-      "commit": "e03603053f864cb445ec31625ed132e7e003dc82",
+      "commit": "9f09afb4bac63796385239b2220ec084d624ba53",
       "sourceType": "github",
       "skillPath": "skills/web-pwa/offline-forms/SKILL.md",
-      "computedHash": "64ca1d5a355298db83fcc918002006d1699e3b408857849f0750e16e2859f08d",
+      "computedHash": "e26ba639106bc33ac2cbd9bc260663e71e330a915fd88bf1f02dcb024ee16009",
       "skillName": "offline-forms"
     },
     "earcanjos-static-maps": {
       "source": "earcanjos-development/skills",
-      "commit": "e03603053f864cb445ec31625ed132e7e003dc82",
+      "commit": "9f09afb4bac63796385239b2220ec084d624ba53",
       "sourceType": "github",
       "skillPath": "skills/web-pwa/static-maps/SKILL.md",
-      "computedHash": "0a9da91ff256e9058e2963d912afe185be34e99878151e5a27794a35d1c24413",
+      "computedHash": "65afa1970d45e82a4a0687ed2ccaeee1a007a30bb82152f40a62efd8f8cf1bee",
       "skillName": "static-maps"
     },
     "mwg-modern-web-guidance": {

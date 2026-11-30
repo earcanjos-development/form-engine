@@ -12,6 +12,19 @@ code against a guide and how to disclose what you used. This skill covers only
 the case where its `npx` commands cannot run. Do not copy the upstream text
 here, and do not edit the upstream skill: a reinstall overwrites it.
 
+## Install
+
+Install it next to the upstream skill, from the project root:
+
+```sh
+npm run skills:add -- GoogleChrome/modern-web-guidance --skill modern-web-guidance --rename mwg-modern-web-guidance -y
+npm run skills:add -- earcanjos-development/skills --skill modern-web-guidance-offline --rename earcanjos-modern-web-guidance-offline -y
+```
+
+Without the `skills:*` scripts, run `DISABLE_TELEMETRY=1 npx skills add` with the
+same arguments plus `--agent <agents>`. Update the upstream skill by
+reinstalling it, never by editing it.
+
 ## Where the guides are
 
 The upstream skill ships its corpus next to its `SKILL.md`:
