@@ -51,6 +51,7 @@ it. `llms.txt` lists every package and its exports.
 - Every change goes through a pull request. Never push to `main`.
 - Before a commit: `npm run typecheck`, `npm run build`, `npm test`, and
   `npm run fallow -- audit --base <ref>`.
+  CI (`verify.yml`) runs the same on every PR.
 - Commits and PRs follow `earcanjos-human-commit` and `earcanjos-human-pr`.
 - PRs are squash-merged; the PR title is a Conventional Commit and becomes
   the commit on main.
