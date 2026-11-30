@@ -5,3 +5,6 @@ dist/
 
 # Claude Code links to .agents/skills, made by npm run skills:restore
 .claude/skills/
+
+# modern-web-guidance guides are installed, not committed: npm run skills:restore
+.agents/skills/mwg-modern-web-guidance/guides/
