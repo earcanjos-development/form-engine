@@ -32,7 +32,8 @@
   "config": {
     "skillAgents": "claude-code codex cursor github-copilot opencode",
     "skillPrefixes": {
-      "earcanjos-development/skills": "earcanjos"
+      "earcanjos-development/skills": "earcanjos",
+      "GoogleChrome/modern-web-guidance": "mwg"
     }
   }
 }
