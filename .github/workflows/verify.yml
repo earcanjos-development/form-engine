@@ -1,0 +1,29 @@
+name: Verify
+# The gates AGENTS.md asks for before a commit, on every PR and on main.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # fallow audit diffs against the base branch, so it needs the history.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      # Changed-code gate (earcanjos-fallow-baseline): fails only on findings
+      # this PR adds; the existing backlog does not block.
+      - if: github.event_name == 'pull_request'
+        run: npm run fallow -- audit --base origin/${{ github.base_ref }}
