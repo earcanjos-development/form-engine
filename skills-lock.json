@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "skills": {
+    "earcanjos-fallow-baseline": {
+      "source": "earcanjos-development/skills",
+      "commit": "9ec83c2300c732f62bd472f660878f93d2d4f5cb",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/fallow-baseline/SKILL.md",
+      "computedHash": "ac7a8f5498af6e4ecb13401db2e9a97a2bedc3052828978d690bcb6310c34c20",
+      "skillName": "fallow-baseline"
+    }
+  }
+}

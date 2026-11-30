@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 .DS_Store
+
+# Claude Code links to .agents/skills, made by npm run skills:restore
+.claude/skills/
