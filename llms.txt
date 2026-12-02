@@ -1,7 +1,7 @@
 # form-engine — LLM context
 
 Framework-free questionnaire/form engine. TypeScript, zero framework deps (no Vue/React).
-Published as `@earcanjos/*` on npm (v0.2.0). Source: https://github.com/earcanjos-development/form-engine
+Published as `@earcanjos/*` on npm. Source: https://github.com/earcanjos-development/form-engine
 
 ## Packages
 
@@ -13,7 +13,8 @@ Published as `@earcanjos/*` on npm (v0.2.0). Source: https://github.com/earcanjo
 | @earcanjos/form-geo | Geolocation, static OSM maps, share links, tile cache | capturePosition, formatCoordinates, googleMapsUrl, staticMap, tileUrl, canShare, locationShareText, locationsShareText, canShareFiles |
 | @earcanjos/form-zip | ZIP export/import with hostile-archive validation | buildResponseZip, parseResponseZip, ZIP_ENTRY_*, MAX_ZIP_* |
 | @earcanjos/form-pdf | PDF export (jsPDF) | buildResponsePdf, pdfFilename, computePhotoHeight, answerText, PdfLabels |
-| @earcanjos/forms | Umbrella (re-exports all) | everything above |
+| @earcanjos/form-pwa | Build-side (Node/vite config time, not runtime): brand → web app manifest + vite-plugin-pwa options | Brand, SurveySet, toManifest, toPwaOptions |
+| @earcanjos/forms | Umbrella (re-exports every runtime module; the build-side form-pwa is not in it) | every runtime export above |
 
 ## Subpath imports (tree-shaking)
 @earcanjos/form-core/branching, /answers, /locale-answers, /survey-files, /management, /migration, /roles, /build-identity, /contrast, /download, /export (deprecated alias of /download)
@@ -29,6 +30,7 @@ Published as `@earcanjos/*` on npm (v0.2.0). Source: https://github.com/earcanjo
 - form-zip → fflate (real dep)
 - form-pdf → jspdf (real dep)
 - form-types → zod
+- form-pwa → vite-plugin-pwa (peer, type-only)
 - others → no heavy deps
 
 ## Rules
@@ -39,5 +41,5 @@ Published as `@earcanjos/*` on npm (v0.2.0). Source: https://github.com/earcanjo
 
 ## Publish
 - Release Please keeps one release PR up to date on every push to main; merge it when you want to release.
-- All seven packages share one version (linked-versions); the release PR merge tags, gates and publishes them, dependencies first.
+- All packages share one version (linked-versions); the release PR merge tags, gates and publishes them, dependencies first.
 - npm auth is trusted publishing (OIDC) only; there is no npm token. A new package is set up from the skills repo (`node scripts/npm-trust.mjs --apply`, list in `sources/npm-packages.json`).

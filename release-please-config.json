@@ -72,6 +72,9 @@
     "packages/form-pdf": {
       "component": "form-pdf"
     },
+    "packages/form-pwa": {
+      "component": "form-pwa"
+    },
     "packages/forms": {
       "component": "forms"
     }
@@ -91,6 +94,7 @@
         "form-core",
         "form-zip",
         "form-pdf",
+        "form-pwa",
         "forms"
       ]
     }

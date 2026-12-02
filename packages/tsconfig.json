@@ -21,6 +21,9 @@
     },
     {
       "path": "./form-pdf"
+    },
+    {
+      "path": "./form-pwa"
     }
   ]
 }
