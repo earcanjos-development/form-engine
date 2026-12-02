@@ -1,5 +1,5 @@
-import { getVisibleQuestions } from "@earcanjos/form-core";
-import { formatCoordinates, googleMapsUrl } from "@earcanjos/form-geo";
+import { getVisibleQuestions } from "@earcanjos/form-core/branching";
+import { formatCoordinates, googleMapsUrl } from "@earcanjos/form-geo/geo";
 import { sanitizeFilename } from "@earcanjos/form-media/filename";
 import { decodeImageDimensions } from "@earcanjos/form-media/images";
 import type { Response, SurveyDefinition } from "@earcanjos/form-types";
@@ -94,12 +94,12 @@ export async function buildResponsePdf(
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const contentWidth = pageWidth - PAGE_MARGIN * 2;
-  let y = PAGE_MARGIN;
+  const cursor = { y: PAGE_MARGIN };
 
   const room = (needed: number): void => {
-    if (y + needed > pageHeight - PAGE_MARGIN) {
+    if (cursor.y + needed > pageHeight - PAGE_MARGIN) {
       doc.addPage();
-      y = PAGE_MARGIN;
+      cursor.y = PAGE_MARGIN;
     }
   };
 
@@ -108,13 +108,64 @@ export async function buildResponsePdf(
     doc.setFontSize(size);
     for (const line of doc.splitTextToSize(text, contentWidth) as string[]) {
       room(LINE_HEIGHT);
-      doc.text(line, PAGE_MARGIN, y);
-      y += LINE_HEIGHT;
+      doc.text(line, PAGE_MARGIN, cursor.y);
+      cursor.y += LINE_HEIGHT;
+    }
+  };
+
+  // A corrupt attachment must not take the whole export with it: the catch
+  // leaves it out and keeps laying out the rest.
+  async function writePhotoGrid(photos: Response["images"]): Promise<void> {
+    let x = PAGE_MARGIN;
+    let rowHeight = 0;
+    for (const photo of photos) {
+      const format = photo.mimeType.includes("png") ? "PNG" : "JPEG";
+      const height = await computePhotoHeight(photo.base64);
+
+      if (x + PHOTO_WIDTH > pageWidth - PAGE_MARGIN) {
+        x = PAGE_MARGIN;
+        cursor.y += rowHeight + PHOTO_GAP;
+        rowHeight = 0;
+      }
+
+      const before = cursor.y;
+      room(height);
+      if (cursor.y !== before) {
+        // room() started a new page; the row starts over on it.
+        x = PAGE_MARGIN;
+        rowHeight = 0;
+      }
+
+      try {
+        doc.addImage(photo.base64, format, x, cursor.y, PHOTO_WIDTH, height);
+      } catch {
+        continue;
+      }
+
+      rowHeight = Math.max(rowHeight, height);
+      x += PHOTO_WIDTH + PHOTO_GAP;
+    }
+    cursor.y += rowHeight + PHOTO_GAP;
+  }
+
+  // N6.1 - multi-page reports read better numbered; the footer sits below the
+  // content margin so it never collides with a photo row.
+  const stampPageNumbers = (): void => {
+    const pageCount = doc.getNumberOfPages();
+    for (let page = 1; page <= pageCount; page += 1) {
+      doc.setPage(page);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(120, 120, 120);
+      doc.text(`${page} / ${pageCount}`, pageWidth - PAGE_MARGIN, pageHeight - 6, {
+        align: "right",
+      });
+      doc.setTextColor(0, 0, 0);
     }
   };
 
   write(survey.title, 16, "bold");
-  y += 1;
+  cursor.y += 1;
   const started = new Intl.DateTimeFormat(labels.locale, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -127,17 +178,17 @@ export async function buildResponsePdf(
     write(`${labels.location} — ${point.label}: ${formatCoordinates(point)}`, 9);
     room(LINE_HEIGHT);
     doc.setTextColor(0, 0, 238);
-    doc.textWithLink(googleMapsUrl(point), PAGE_MARGIN, y, { url: googleMapsUrl(point) });
+    doc.textWithLink(googleMapsUrl(point), PAGE_MARGIN, cursor.y, { url: googleMapsUrl(point) });
     doc.setTextColor(0, 0, 0);
-    y += LINE_HEIGHT;
+    cursor.y += LINE_HEIGHT;
   }
 
-  y += 3;
+  cursor.y += 3;
 
   // Only the questions the branching actually showed: a PDF listing questions
   // the surveyor never saw would read as unanswered work.
   for (const question of getVisibleQuestions(survey, response.answers)) {
-    y += 2;
+    cursor.y += 2;
     write(question.label, 11, "bold");
 
     if (question.type !== "image") {
@@ -150,63 +201,20 @@ export async function buildResponsePdf(
     }
 
     write(`${labels.photos}: ${photos.length}`, 9);
-
-    let x = PAGE_MARGIN;
-    let rowHeight = 0;
-    for (const photo of photos) {
-      const format = photo.mimeType.includes("png") ? "PNG" : "JPEG";
-      const height = await computePhotoHeight(photo.base64);
-
-      if (x + PHOTO_WIDTH > pageWidth - PAGE_MARGIN) {
-        x = PAGE_MARGIN;
-        y += rowHeight + PHOTO_GAP;
-        rowHeight = 0;
-      }
-
-      const before = y;
-      room(height);
-      if (y !== before) {
-        // room() started a new page; the row starts over on it.
-        x = PAGE_MARGIN;
-        rowHeight = 0;
-      }
-
-      try {
-        doc.addImage(photo.base64, format, x, y, PHOTO_WIDTH, height);
-      } catch {
-        // A corrupt attachment must not take the whole export with it.
-        continue;
-      }
-
-      rowHeight = Math.max(rowHeight, height);
-      x += PHOTO_WIDTH + PHOTO_GAP;
-    }
-    y += rowHeight + PHOTO_GAP;
+    await writePhotoGrid(photos);
   }
 
   // The edit history rides along as an appendix: a reader of the shared report
   // can see when the survey was worked on, what moved, and by which device.
   if (changelogLines.length > 0) {
-    y += 3;
+    cursor.y += 3;
     write(labels.changelog, 11, "bold");
     for (const line of changelogLines) {
       write(line, 9);
     }
   }
 
-  // N6.1 - multi-page reports read better numbered; the footer sits below the
-  // content margin so it never collides with a photo row.
-  const pageCount = doc.getNumberOfPages();
-  for (let page = 1; page <= pageCount; page += 1) {
-    doc.setPage(page);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(120, 120, 120);
-    doc.text(`${page} / ${pageCount}`, pageWidth - PAGE_MARGIN, pageHeight - 6, {
-      align: "right",
-    });
-    doc.setTextColor(0, 0, 0);
-  }
+  stampPageNumbers();
 
   return doc.output("blob");
 }

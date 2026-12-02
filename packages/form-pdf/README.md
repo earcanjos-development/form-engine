@@ -18,6 +18,8 @@ import { buildResponsePdf, pdfFilename, computePhotoHeight } from '@earcanjos/fo
 
 ### `pdf`
 
+- `buildResponsePdf`
+- `computePhotoHeight`
 - `PdfLabels`
 - `AnswerWords`
 - `answerText`

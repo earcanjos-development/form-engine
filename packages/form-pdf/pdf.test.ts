@@ -69,11 +69,6 @@ describe("answerText", () => {
     expect(answerText("", words)).toBe("Not answered");
     expect(answerText([], words)).toBe("Not answered");
   });
-
-  // jsPDF's built-in Helvetica encodes WinAnsi (Latin-1 plus a few marks), and
-  // draws anything else as a stray glyph: the old ✓/✗ both printed as "'", so
-  // ticked and unticked read the same in every shared report.
-;
 });
 
 describe("pdfFilename", () => {
