@@ -37,5 +37,10 @@ import { capturePosition, formatCoordinates, googleMapsUrl, staticMap } from '@e
 - `FileShareOutcome`
 - `canShareFiles`
 
+### `tile-cache`
+
+- `cachedTileUrl`
+- `rememberTile`
+
 ## License
 MIT
