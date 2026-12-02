@@ -98,6 +98,29 @@ export function hasAnswerValue(value: unknown): boolean {
   return true;
 }
 
+// ---------------------------------------------------------------------------
+// The same rule, input direction: what a text-like field stores
+// ---------------------------------------------------------------------------
+
+/** An empty field is *unanswered*, not an empty-string answer. */
+export function nonEmptyToAnswer(next: string): unknown {
+  return next.length > 0 ? next : undefined;
+}
+
+/** Whitespace-only text is also not an answer. The trim is a check — the draft is stored as typed. */
+export function trimmedToAnswer(next: string): unknown {
+  return next.trim().length > 0 ? next : undefined;
+}
+
+/**
+ * The stored answer as an input value: an absent answer is "", never
+ * "undefined" — the mirror of blank-is-unanswered on the way back out. A
+ * consumer wraps it in whatever reactivity its framework provides.
+ */
+export function answerAsInputValue(value: unknown): string {
+  return value !== undefined && value !== null ? String(value) : "";
+}
+
 // Counts live in one state line per file and prose never quotes them, so a
 // dirty-check must not depend on key order: a locale swap rebuilds the answers
 // object and can reorder keys without changing a single value. Sort object
