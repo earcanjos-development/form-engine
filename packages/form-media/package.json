@@ -1,7 +1,7 @@
 {
   "name": "@earcanjos/form-media",
   "version": "0.1.1",
-  "description": "Media pipeline: image format sniffing, canvas compression, filename sanitization, download helpers",
+  "description": "Media pipeline: image format sniffing, canvas compression, filename sanitization, getUserMedia camera controller",
   "license": "MIT",
   "files": [
     "dist",
@@ -33,6 +33,11 @@
       "@earcanjos/source": "./export.ts",
       "types": "./dist/export.d.ts",
       "default": "./dist/export.js"
+    },
+    "./camera": {
+      "@earcanjos/source": "./camera.ts",
+      "types": "./dist/camera.d.ts",
+      "default": "./dist/camera.js"
     },
     ".": {
       "@earcanjos/source": "./image-format.ts",

@@ -9,7 +9,7 @@ Published as `@earcanjos/*` on npm (v0.1.1). Source: https://github.com/earcanjo
 |---|---|---|
 | @earcanjos/form-types | Domain types + Zod schemas + ISO date | SurveyDefinition, Question, Response, SurveyInstance, GeoPoint, ImageAttachment, AnswerValue, Predicate, SurveySchema, QuestionSchema, ResponseSchema, MAX_CHANGELOG_ENTRIES, isValidIsoCalendarDate |
 | @earcanjos/form-core | Branching, answers, locale, files, management, migration, roles, build-identity, contrast, export | getVisibleQuestions, isQuestionVisible, pruneHiddenAnswers, hasAnswerValue, nonEmptyToAnswer, trimmedToAnswer, answerAsInputValue, countMissingRequired, parseLocalizedNumber, remapAnswersToSurvey, appendChangeLog, withChangeLog, changedFields, formatChangelogEntry, changelogFieldLabel, selectDefaultInstances, diffSurveyQuestions, detectSurveyMigration, parseSurveySnapshot, canEdit, getCurrentRole, getCurrentUser, createSurveyInstance, buildSurveySetUrl, parseSurveyFile, shortHash, canonicalJson, contrastRatio, meetsContrast, exportToJSON, generateFilename, downloadBlob |
-| @earcanjos/form-media | Image format sniffing, canvas compression, filename sanitization | sniffImageMime, mimeMatchesSniff, SUPPORTED_IMAGE_MIMES, validateImage, base64Bytes, sanitizeFilename, displayFilename |
+| @earcanjos/form-media | Image format sniffing, canvas compression, filename sanitization, camera lifecycle | sniffImageMime, mimeMatchesSniff, SUPPORTED_IMAGE_MIMES, validateImage, base64Bytes, sanitizeFilename, displayFilename, createCameraController |
 | @earcanjos/form-geo | Geolocation, static OSM maps, share links, tile cache | capturePosition, formatCoordinates, googleMapsUrl, staticMap, tileUrl, canShare, locationShareText, locationsShareText, canShareFiles |
 | @earcanjos/form-zip | ZIP export/import with hostile-archive validation | buildResponseZip, parseResponseZip, ZIP_ENTRY_*, MAX_ZIP_* |
 | @earcanjos/form-pdf | PDF export (jsPDF) | buildResponsePdf, pdfFilename, computePhotoHeight, answerText, PdfLabels |
@@ -17,7 +17,7 @@ Published as `@earcanjos/*` on npm (v0.1.1). Source: https://github.com/earcanjo
 
 ## Subpath imports (tree-shaking)
 @earcanjos/form-core/branching, /answers, /locale-answers, /survey-files, /management, /migration, /roles, /build-identity, /contrast, /export
-@earcanjos/form-media/image-format, /images, /filename
+@earcanjos/form-media/image-format, /images, /filename, /camera
 @earcanjos/form-geo/geo, /tile-cache
 
 ## Install patterns
