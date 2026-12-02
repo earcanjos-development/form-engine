@@ -23,6 +23,9 @@ import { changelogFieldLabel, formatChangelogEntry } from '@earcanjos/form-core/
 - `parseLocalizedNumber`
 - `formatLocalizedNumber`
 - `hasAnswerValue`
+- `nonEmptyToAnswer`
+- `trimmedToAnswer`
+- `answerAsInputValue`
 - `stableStringify`
 - `countMissingRequired`
 

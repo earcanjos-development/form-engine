@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  answerAsInputValue,
   countMissingRequired,
   formatLocalizedNumber,
   hasAnswerValue,
+  nonEmptyToAnswer,
   parseLocalizedNumber,
   stableStringify,
+  trimmedToAnswer,
 } from "./answers";
 import type { Question } from "@earcanjos/form-types";
 
@@ -29,6 +32,46 @@ describe("hasAnswerValue", () => {
     expect(hasAnswerValue(false)).toBe(true);
     expect(hasAnswerValue([])).toBe(false);
     expect(hasAnswerValue(["a"])).toBe(true);
+  });
+});
+
+// The blank-is-unanswered rule in the input direction: what a text-like field
+// stores. Mirrors the question components' behavior in inquerito-casa.
+describe("nonEmptyToAnswer", () => {
+  it("maps a cleared field to undefined, so an empty input is unanswered", () => {
+    expect(nonEmptyToAnswer("")).toBeUndefined();
+  });
+
+  it("stores any non-empty draft as the answer", () => {
+    expect(nonEmptyToAnswer("Casa")).toBe("Casa");
+    // Faithful to the text input's behavior: only the empty string clears.
+    // (hasAnswerValue then counts a whitespace-only stored answer as
+    // unanswered — the textarea path avoids the whole edge via the trim.)
+    expect(nonEmptyToAnswer(" ")).toBe(" ");
+  });
+});
+
+describe("trimmedToAnswer", () => {
+  it("treats whitespace-only text as unanswered", () => {
+    expect(trimmedToAnswer("")).toBeUndefined();
+    expect(trimmedToAnswer("   ")).toBeUndefined();
+  });
+
+  it("keeps the draft as typed — the trim is a check, not a mutation", () => {
+    expect(trimmedToAnswer(" Loja ")).toBe(" Loja ");
+  });
+});
+
+describe("answerAsInputValue", () => {
+  it("renders an absent answer as an empty string, never 'undefined'", () => {
+    expect(answerAsInputValue(undefined)).toBe("");
+    expect(answerAsInputValue(null)).toBe("");
+  });
+
+  it("stringifies every real answer shape", () => {
+    expect(answerAsInputValue("Casa")).toBe("Casa");
+    expect(answerAsInputValue(0)).toBe("0");
+    expect(answerAsInputValue(false)).toBe("false");
   });
 });
 
