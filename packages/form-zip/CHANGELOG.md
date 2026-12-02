@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/earcanjos-development/form-engine/compare/form-zip-v0.2.1...form-zip-v0.2.1) (2026-12-02)
+
+
+### Chores
+
+* **form-zip:** Synchronize forms versions
+
 ## [0.2.1](https://github.com/earcanjos-development/form-engine/compare/form-zip-v0.2.0...form-zip-v0.2.1) (2026-12-02)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/earcanjos-development/form-engine/compare/form-core-v0.2.1...form-core-v0.2.1) (2026-12-02)
+
+
+### Chores
+
+* **form-core:** Synchronize forms versions
+
 ## [0.2.1](https://github.com/earcanjos-development/form-engine/compare/form-core-v0.2.0...form-core-v0.2.1) (2026-12-02)
 
 

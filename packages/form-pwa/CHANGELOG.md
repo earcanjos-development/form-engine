@@ -1,0 +1,13 @@
+# Changelog
+
+## [0.2.1](https://github.com/earcanjos-development/form-engine/compare/form-pwa-v0.2.1...form-pwa-v0.2.1) (2026-12-02)
+
+
+### Features
+
+* form-pwa build-side package - brand to manifest and PWA options (L5) ([#16](https://github.com/earcanjos-development/form-engine/issues/16)) ([e3cb9d7](https://github.com/earcanjos-development/form-engine/commit/e3cb9d7a58af4f7d2a52193b0a32b19a40082a9f))
+
+
+### Chores
+
+* release 0.2.1 ([0484d53](https://github.com/earcanjos-development/form-engine/commit/0484d53f229aa357a20d2a75e38c4c8f96ba51e1))
