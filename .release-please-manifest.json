@@ -1,9 +1,9 @@
 {
-  "packages/form-types": "0.2.0",
-  "packages/form-media": "0.2.0",
-  "packages/form-geo": "0.2.0",
-  "packages/form-core": "0.2.0",
-  "packages/form-zip": "0.2.0",
-  "packages/form-pdf": "0.2.0",
-  "packages/forms": "0.2.0"
+  "packages/form-types": "0.2.1",
+  "packages/form-media": "0.2.1",
+  "packages/form-geo": "0.2.1",
+  "packages/form-core": "0.2.1",
+  "packages/form-zip": "0.2.1",
+  "packages/form-pdf": "0.2.1",
+  "packages/forms": "0.2.1"
 }

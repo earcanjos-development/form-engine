@@ -1,0 +1,16 @@
+# Changelog
+
+## [0.2.1](https://github.com/earcanjos-development/form-engine/compare/form-zip-v0.2.0...form-zip-v0.2.1) (2026-12-02)
+
+
+### Chores
+
+* release 0.2.1 ([0484d53](https://github.com/earcanjos-development/form-engine/commit/0484d53f229aa357a20d2a75e38c4c8f96ba51e1))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @earcanjos/form-types bumped from ^0.2.0 to ^0.2.1
+    * @earcanjos/form-media bumped from ^0.2.0 to ^0.2.1
