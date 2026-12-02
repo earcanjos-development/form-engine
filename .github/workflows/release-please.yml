@@ -133,11 +133,18 @@ jobs:
         env:
           PATHS: ${{ needs.release-please.outputs.paths_released }}
         run: |
+          failed=0
           for dir in form-types form-pwa form-media form-geo form-core form-zip form-pdf forms; do
             path="packages/$dir"
             echo "$PATHS" | grep -q "\"$path\"" || continue
             name="$(node -p "require('./$path/package.json').name")"
             version="$(node -p "require('./$path/package.json').version")"
+            # Trusted publishing cannot create a package: the first publish of a
+            # new one is done once by hand, then trust is set from the skills repo.
+            if ! npm view "$name" name >/dev/null 2>&1; then
+              echo "::error::$name is not on npm yet. Publish it once by hand (npm publish --workspace $path --provenance=false), add it to sources/npm-packages.json in earcanjos-development/skills, run node scripts/npm-trust.mjs --apply there, then re-run this job."
+              failed=1; continue
+            fi
             # A re-run skips what an earlier, partial run already published.
             if npm view "$name@$version" version >/dev/null 2>&1; then
               echo "$name@$version already on npm"; continue
@@ -145,3 +152,4 @@ jobs:
             npm publish --workspace "$path"
             echo "- [$name@$version](https://www.npmjs.com/package/$name/v/$version)" >> "$GITHUB_STEP_SUMMARY"
           done
+          exit "$failed"

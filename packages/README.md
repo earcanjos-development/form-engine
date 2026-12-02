@@ -73,6 +73,12 @@ All packages share one version and publish only from CI, never by hand:
    GitHub releases and the per-package `CHANGELOG.md`, runs the gates, then
    `npm publish` for every package, dependencies first, with provenance
    (npm trusted publishing, `.github/workflows/release-please.yml`).
+3. A package new to npm cannot be created by trusted publishing. After its
+   first release PR merges, the publish job fails for it with that message:
+   publish it once by hand (`npm publish --workspace packages/<name>
+   --provenance=false`), add it to `sources/npm-packages.json` in
+   earcanjos-development/skills, run `node scripts/npm-trust.mjs --apply`
+   there, then re-run the job (it skips versions already on npm).
 
 Ask before merging the release PR (see `AGENTS.md`).
 
