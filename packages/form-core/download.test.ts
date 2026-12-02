@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { exportToJSON, generateFilename } from "@earcanjos/form-core/export";
+import { exportToJSON, generateFilename } from "@earcanjos/form-core/download";
+import * as deprecatedExportAlias from "@earcanjos/form-core/export";
 import type { Response } from "@earcanjos/form-types";
 
 describe("Task #7: Export", () => {
@@ -86,6 +87,15 @@ describe("Task #7: Export", () => {
       );
       expect(generateFilename("con")).toMatch(/^export-con-\d{4}-\d{2}-\d{2}-\d{6}\.json$/);
       expect(generateFilename("")).toMatch(/^export-\d{4}-\d{2}-\d{2}-\d{6}\.json$/);
+    });
+  });
+
+  describe("the deprecated ./export alias", () => {
+    it("re-exports every download name", () => {
+      expect(typeof deprecatedExportAlias.exportToJSON).toBe("function");
+      expect(typeof deprecatedExportAlias.generateFilename).toBe("function");
+      expect(typeof deprecatedExportAlias.downloadBlob).toBe("function");
+      expect(typeof deprecatedExportAlias.downloadFile).toBe("function");
     });
   });
 });
