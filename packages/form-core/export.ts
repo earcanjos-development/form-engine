@@ -1,50 +1,5 @@
-import type { Response } from "@earcanjos/form-types";
-import { sanitizeFilename } from "@earcanjos/form-media/filename";
-
-function formatTimestamp(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const hour = String(date.getHours()).padStart(2, "0");
-  const minute = String(date.getMinutes()).padStart(2, "0");
-  const second = String(date.getSeconds()).padStart(2, "0");
-
-  return `${year}-${month}-${day}-${hour}${minute}${second}`;
-}
-
-export function exportToJSON(response: Response): string {
-  return JSON.stringify({
-    response,
-    exportedAt: new Date().toISOString(),
-  });
-}
-
-export function generateFilename(prefix: string, ext = "json"): string {
-  return `${sanitizeFilename(prefix)}-${formatTimestamp(new Date())}.${ext}`;
-}
-
-/** Saves an already-built Blob. The PDF path never becomes a string. */
-export function downloadBlob(filename: string, blob: Blob): void {
-  if (
-    typeof URL === "undefined" ||
-    typeof URL.createObjectURL !== "function" ||
-    typeof document === "undefined"
-  ) {
-    return;
-  }
-
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.style.display = "none";
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
-}
-
-export function downloadFile(filename: string, content: string, mimeType: string): void {
-  downloadBlob(filename, new Blob([content], { type: mimeType }));
-}
+// Deprecated alias, kept for the 0.2.0 wave: the subpath was named `export` —
+// a keyword-shaped word for what is really serialize → name → *download* a
+// file. Import from `./download`; this alias re-exports everything and can be
+// removed only with the owner's yes (it is a declared public export).
+export * from "./download.js";

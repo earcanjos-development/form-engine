@@ -1,7 +1,7 @@
 {
   "name": "@earcanjos/form-core",
-  "version": "0.1.1",
-  "description": "Questionnaire engine core: branching, answers, locale remap, survey files, management, migration, roles, build identity, contrast, export helpers",
+  "version": "0.2.0",
+  "description": "Questionnaire engine core: branching, answers, locale remap, survey files, management, migration, roles, build identity, contrast, download helpers",
   "license": "MIT",
   "files": [
     "dist",
@@ -59,6 +59,11 @@
       "types": "./dist/contrast.d.ts",
       "default": "./dist/contrast.js"
     },
+    "./download": {
+      "@earcanjos/source": "./download.ts",
+      "types": "./dist/download.d.ts",
+      "default": "./dist/download.js"
+    },
     "./export": {
       "@earcanjos/source": "./export.ts",
       "types": "./dist/export.d.ts",
@@ -75,8 +80,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@earcanjos/form-types": "^0.1.1",
-    "@earcanjos/form-media": "^0.1.1"
+    "@earcanjos/form-types": "^0.2.0",
+    "@earcanjos/form-media": "^0.2.0"
   },
   "repository": {
     "type": "git",

@@ -1,6 +1,6 @@
 # @earcanjos/form-core
 
-Questionnaire engine core: branching/visibility, answer semantics, locale remap, survey files, management/changelog, migration detection, roles, build identity, contrast, export helpers.
+Questionnaire engine core: branching/visibility, answer semantics, locale remap, survey files, management/changelog, migration detection, roles, build identity, contrast, download helpers.
 
 ## Install
 
@@ -57,12 +57,15 @@ import { changelogFieldLabel, formatChangelogEntry } from '@earcanjos/form-core/
 - `AuditedPair`
 - `AUDITED_PAIRS`
 
-### `export`
+### `download`
 
 - `exportToJSON`
 - `generateFilename`
 - `downloadBlob`
 - `downloadFile`
+
+`./export` still works as a deprecated alias re-exporting these (removed only
+with the owner's yes).
 
 ### `locale-answers`
 

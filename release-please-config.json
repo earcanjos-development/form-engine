@@ -3,7 +3,7 @@
   "release-type": "node",
   "bump-minor-pre-major": true,
   "bump-patch-for-minor-pre-major": false,
-  "bootstrap-sha": "e8d6228607b5309f35b51ec1761322b03c5d6f22",
+  "bootstrap-sha": "5e4480998d74181b1aa13d7e9b3ecf2cbc358394",
   "include-component-in-tag": true,
   "separate-pull-requests": false,
   "changelog-sections": [
