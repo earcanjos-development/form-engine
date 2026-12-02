@@ -13,10 +13,10 @@ name: Release Please
 #   (form-core-vX.Y.Z, ...), then the gates, then npm publish of the
 #   released packages, dependencies first, with provenance.
 #
-# npm auth: trusted publishing (OIDC). Each package on npmjs.com > Settings >
-# Trusted publishing names this repo and the workflow file
-# "release-please.yml". NPM_TOKEN is only a fallback until that is set up;
-# delete the secret once a release has published through OIDC.
+# npm auth: trusted publishing (OIDC) only, no token. Each package trusts
+# this repo, the workflow file "release-please.yml" and the "npm"
+# environment; a new package is set up from the skills repo with
+# node scripts/npm-trust.mjs --apply (sources/npm-packages.json).
 #
 # To check a release PR before merging it: Actions > Checks > Run workflow on
 # its branch. A PR opened with GITHUB_TOKEN starts no pull_request workflows.
@@ -132,7 +132,6 @@ jobs:
       - name: npm publish (released packages, dependencies first)
         env:
           PATHS: ${{ needs.release-please.outputs.paths_released }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # fallback until trusted publishing is set up
         run: |
           for dir in form-types form-media form-geo form-core form-zip form-pdf forms; do
             path="packages/$dir"
