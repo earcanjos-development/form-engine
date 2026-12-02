@@ -1,0 +1,6 @@
+{
+  "budget": "private",
+  "gates": "npm test && npm run typecheck && npm run lint && npm run build",
+  "ci": {},
+  "smoke": { "urls": [] }
+}

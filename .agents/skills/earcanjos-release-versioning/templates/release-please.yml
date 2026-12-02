@@ -1,0 +1,125 @@
+name: Release Please
+# Releases (earcanjos-release-versioning), with optional checks
+# (earcanjos-ci-on-demand).
+#
+# - Every push to main: Release Please keeps one release PR up to date
+#   (about 10 s, no install). Leave it open while PRs pile up; merge it when
+#   you want a release. Nothing is released before that.
+# - Actions > Release Please > Run workflow, bump = patch, minor or major:
+#   the next release PR gets that version (an empty "Release-As" commit on
+#   main, the documented Release Please way), whatever the commits say.
+# - The release PR merges: tag and GitHub release, then the checks when this
+#   repo's mode for the release kind is "always" (.github/ci-on-demand.json),
+#   then the deploy, if the repo has one.
+#
+# To check a release PR before merging it: Actions > Checks > Run workflow on
+# its branch (release-please--branches--main). A PR opened with GITHUB_TOKEN
+# starts no pull_request workflows.
+#
+# Branch protection on main: the Release-As push needs a token allowed to
+# push there. Add a RELEASE_TOKEN secret (a fine-grained PAT or an app token
+# with contents and pull requests: write, allowed to bypass); it is used for
+# both jobs when present.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Next release version (auto = from the commit titles)
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+env:
+  SKILLS: .agents/skills
+
+jobs:
+  release-as:
+    if: github.event_name == 'workflow_dispatch' && inputs.bump != 'auto'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+      - env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          version="$(node "$SKILLS/earcanjos-release-versioning/scripts/next-version.mjs" "$BUMP")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: release $version" -m "Release-As: $version"
+          git push origin HEAD:main
+          echo "Next release PR: $version" >> "$GITHUB_STEP_SUMMARY"
+
+  release-please:
+    needs: release-as
+    if: ${{ !cancelled() && needs.release-as.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      checks: ${{ steps.mode.outputs.checks }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      - if: steps.release.outputs.release_created == 'true'
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .agents/skills/earcanjos-ci-on-demand
+            .github/ci-on-demand.json
+          sparse-checkout-cone-mode: false
+      - id: mode
+        if: steps.release.outputs.release_created == 'true'
+        run: |
+          mode="$(node "$SKILLS/earcanjos-ci-on-demand/scripts/ci-kind.mjs" mode release)"
+          echo "checks=$([ "$mode" = always ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: release-please
+    # !cancelled(): release-as is usually skipped, and a skipped job anywhere
+    # upstream skips this one unless the condition says otherwise.
+    if: ${{ !cancelled() && needs.release-please.result == 'success' && needs.release-please.outputs.checks == 'true' }}
+    uses: ./.github/workflows/checks.yml
+    with:
+      verify: true
+    secrets: inherit
+
+  # The deploy runs after the checks, or straight away when they were not
+  # needed (earcanjos-deploy-on-release). Delete it in a repo that only tags.
+  # deploy:
+  #   needs: [release-please, checks]
+  #   if: >-
+  #     !cancelled() && needs.release-please.outputs.release_created == 'true'
+  #     && (needs.checks.result == 'success' || needs.checks.result == 'skipped')
+  #   permissions:
+  #     contents: read
+  #     issues: write
+  #   uses: ./.github/workflows/deploy-workers.yml
+  #   with:
+  #     targets: all
+  #   secrets: inherit
+  #
+  # Optional smoke check of production URLs once the deploy is done.
+  # smoke:
+  #   needs: deploy
+  #   uses: ./.github/workflows/checks.yml
+  #   with:
+  #     smoke: true

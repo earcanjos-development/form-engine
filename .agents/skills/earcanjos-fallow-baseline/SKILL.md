@@ -57,6 +57,12 @@ same line.
   Start from `fallow recommend --format json --quiet`. Name the entry points
   when fallow reports app files as unused. Keep health thresholds at fallow's
   defaults unless the repo says why in its `AGENTS.md`.
+- Add `"ignorePatterns": [".agents/**"]`. The installed skills there are
+  vendored code: their scripts export functions for their own tests, so
+  once a skill update changes them, the changed-code audit reports those
+  exports as new unused code and the pre-push gate blocks the push
+  (inquerito-casa, 2026-12-01, after `npm run skills:upgrade`). The skills
+  repo tests them.
 - Existing findings do not block: the audit gate is `new-only` by default.
   Do not fix old findings in the setup PR. List the counts
   (`fallow dead-code`, `fallow dupes`) in the PR body and clean them up in
@@ -65,6 +71,37 @@ same line.
   upstream `references/ci-gate.md` (`fallow audit --base <base sha>`).
 - Tool split: formatter and linter stay as they are. Fallow does repository
   analysis, and `tsc --noEmit` checks types.
+
+## 3b. Keep the MCP server usable by non-Claude agents
+
+`fallow agent install` writes the MCP entry to `.mcp.json` (and
+`.cursor/mcp.json`) as `npx --no fallow-mcp`, so the server starts from
+`node_modules` for every agent that reads those files. opencode reads
+`.mcp.json` through oh-my-openagent's Claude compatibility.
+
+Fallow 3.51.0 and 3.52.0 expose a `symbol_impact` tool whose input schema
+has a top-level `oneOf`. Claude accepts it. OpenAI-style providers reject
+the whole request, so every opencode turn fails with:
+
+```text
+Invalid schema for function 'fallow_symbol_impact': schema must have type
+'object' and not have 'oneOf'/'anyOf'/'allOf'/'enum'/'const'/'not' at the
+top level.
+```
+
+Fallow has no setting to hide one tool, and `.mcp.json` is fallow's file.
+So turn the tool off in each agent's own config, once per machine. For
+opencode, in `~/.config/opencode/opencode.json`:
+
+```json
+"tools": { "fallow_symbol_impact": false }
+```
+
+`opencode debug config` must list it. The other fallow tools keep working.
+When the skills repo moves the fallow pin, it checks the new version with
+`node scripts/check-mcp-schemas.mjs --mcp-json <repo>/.mcp.json` (in
+earcanjos-development/skills, run against a repo that installed it).
+Drop this step once it prints `0 not portable` for fallow.
 
 ## 4. Record it
 
@@ -78,3 +115,4 @@ In the skills repo, the consumer's entry in `sources/consumers.json` gets
   one inside fallow's marked block.
 - A second `fallow agent install` changes nothing (`git status` is clean).
 - `check-sources --all` prints no `tool drift` line for the repo.
+- An opencode session in the repo answers without a schema error.

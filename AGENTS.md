@@ -14,7 +14,7 @@ it. `llms.txt` lists every package and its exports.
   (`@earcanjos/source` points at the `.ts` source, `default` at `dist/`).
   Fallow reads them from the npm workspace, so `.fallowrc.json` names no entry.
 - Important directories: `packages/form-*` (one module each), `packages/forms`
-  (umbrella), `scripts/` (local publish).
+  (umbrella).
 
 ## Commands
 
@@ -23,6 +23,11 @@ it. `llms.txt` lists every package and its exports.
 - Test: `npm test`
 - Typecheck: `npm run typecheck`
 - Repository analysis: `npm run fallow -- audit --base <ref>` (see the fallow block below)
+- All gates: `npm run ci` (typecheck, build, test, fallow audit against
+  `origin/main`); the pre-push hook runs it (`.githooks/pre-push`, enabled
+  by `npm ci` through `prepare`)
+- Skills: `npm run skills:upgrade` (`earcanjos-skills-upgrade`); commit
+  `.agents/skills-migrations/`
 
 ## Architecture notes
 
@@ -49,9 +54,16 @@ it. `llms.txt` lists every package and its exports.
 ## Git workflow
 
 - Every change goes through a pull request. Never push to `main`.
-- Before a commit: `npm run typecheck`, `npm run build`, `npm test`, and
-  `npm run fallow -- audit --base <ref>`.
-  CI (`verify.yml`) runs the same on every PR.
+- Before a commit: `npm run ci`.
+- CI (`earcanjos-ci-on-demand`, budget `public`): `ci.yml` labels each PR
+  with its kind and runs `npm run ci` through `checks.yml` on code, infra
+  and release PRs; docs-only PRs skip it (the `ci` label asks for it).
+  Require only the `ci-result` check. The PR body ends with the `CI:` line
+  from `node .agents/skills/earcanjos-ci-on-demand/scripts/ci-kind.mjs branch`.
+- Releases (`earcanjos-release-versioning`): Release Please, one shared
+  version for every package; see `packages/README.md` Publishing. Never
+  edit a version, a `CHANGELOG.md` or the manifest by hand, never push a
+  tag, never `npm publish` locally.
 - Commits and PRs follow `earcanjos-human-commit` and `earcanjos-human-pr`.
 - PRs are squash-merged; the PR title is a Conventional Commit and becomes
   the commit on main.
@@ -60,9 +72,8 @@ it. `llms.txt` lists every package and its exports.
 ## Agent rules
 
 - Do not edit: `dist/`, installed skills.
-- Always ask before: publishing to npm, pushing a `v*` tag (it runs the
-  publish workflow), changing or removing a public export, or adding a
-  runtime dependency.
+- Always ask before: merging the release PR (it publishes to npm),
+  changing or removing a public export, or adding a runtime dependency.
 
 ---
 

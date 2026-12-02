@@ -82,5 +82,14 @@
   "dependencies": {
     "@earcanjos/form-types": "^0.2.0",
     "@earcanjos/form-media": "^0.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/earcanjos-development/form-engine.git",
+    "directory": "packages/form-core"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

@@ -1,0 +1,72 @@
+name: Checks
+# Optional checks (earcanjos-ci-on-demand). Nothing here runs unless asked:
+# - by hand: Actions > Checks > Run workflow, tick what to run, pick the
+#   branch. The ticked jobs run in parallel;
+# - from ci.yml (verify, when the PR needs it) or from release-please.yml
+#   (verify before a deploy, smoke after it).
+# Add a check: one boolean input in both lists below, one job gated on it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      verify:
+        description: Gates (the "gates" command in .github/ci-on-demand.json)
+        type: boolean
+        default: false
+      smoke:
+        description: Production URLs answer ("smoke.urls")
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      verify:
+        type: boolean
+        default: false
+      smoke:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  SCRIPTS: .agents/skills/earcanjos-ci-on-demand/scripts
+
+jobs:
+  verify:
+    if: inputs.verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # change-based gates (fallow audit --base) need history
+      # Node repos. A Python repo swaps these two steps for
+      # actions/setup-python and its install step.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: gates
+        env:
+          # For gates that compare against the PR base, e.g.
+          # npm run fallow -- audit --base "origin/${BASE_REF:-main}"
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          gates="$(node "$SCRIPTS/ci-kind.mjs" gates)"
+          if [ -z "$gates" ]; then echo "::error::Set \"gates\" in .github/ci-on-demand.json."; exit 1; fi
+          bash -eo pipefail -c "$gates"
+
+  smoke:
+    if: inputs.smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .agents/skills/earcanjos-ci-on-demand
+            .github/ci-on-demand.json
+          sparse-checkout-cone-mode: false
+      - run: node "$SCRIPTS/smoke.mjs"

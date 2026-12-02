@@ -51,5 +51,14 @@
   },
   "dependencies": {
     "zod": "^4.6.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/earcanjos-development/form-engine.git",
+    "directory": "packages/form-types"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

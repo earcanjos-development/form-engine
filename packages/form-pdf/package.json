@@ -30,5 +30,14 @@
     "@earcanjos/form-media": "^0.2.0",
     "@earcanjos/form-geo": "^0.2.0",
     "jspdf": "^2.5.0 || ^3.0.0 || ^4.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/earcanjos-development/form-engine.git",
+    "directory": "packages/form-pdf"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "bootstrap-sha": "5e4480998d74181b1aa13d7e9b3ecf2cbc358394",
+  "include-component-in-tag": true,
+  "separate-pull-requests": false,
+  "changelog-sections": [
+    {
+      "type": "feat",
+      "section": "Features"
+    },
+    {
+      "type": "fix",
+      "section": "Bug Fixes"
+    },
+    {
+      "type": "perf",
+      "section": "Performance"
+    },
+    {
+      "type": "revert",
+      "section": "Reverts"
+    },
+    {
+      "type": "docs",
+      "section": "Documentation"
+    },
+    {
+      "type": "refactor",
+      "section": "Refactoring",
+      "hidden": true
+    },
+    {
+      "type": "chore",
+      "section": "Chores",
+      "hidden": true
+    },
+    {
+      "type": "ci",
+      "section": "CI",
+      "hidden": true
+    },
+    {
+      "type": "test",
+      "section": "Tests",
+      "hidden": true
+    },
+    {
+      "type": "build",
+      "section": "Build",
+      "hidden": true
+    }
+  ],
+  "packages": {
+    "packages/form-types": {
+      "component": "form-types"
+    },
+    "packages/form-media": {
+      "component": "form-media"
+    },
+    "packages/form-geo": {
+      "component": "form-geo"
+    },
+    "packages/form-core": {
+      "component": "form-core"
+    },
+    "packages/form-zip": {
+      "component": "form-zip"
+    },
+    "packages/form-pdf": {
+      "component": "form-pdf"
+    },
+    "packages/forms": {
+      "component": "forms"
+    }
+  },
+  "plugins": [
+    {
+      "type": "node-workspace",
+      "merge": false
+    },
+    {
+      "type": "linked-versions",
+      "groupName": "forms",
+      "components": [
+        "form-types",
+        "form-media",
+        "form-geo",
+        "form-core",
+        "form-zip",
+        "form-pdf",
+        "forms"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+name: Release Please
+# Releases and npm publishing (earcanjos-release-versioning), with the checks
+# (earcanjos-ci-on-demand) before anything reaches npm.
+#
+# - Every push to main: Release Please keeps one release PR up to date.
+#   Leave it open while PRs pile up; merge it when you want a release.
+# - All seven packages share one version (linked-versions): a release bumps
+#   every package and every @earcanjos/* dependency range (node-workspace).
+# - Actions > Release Please > Run workflow, bump = patch, minor or major:
+#   the next release PR gets that version (an empty "Release-As" commit on
+#   main), whatever the commit titles say.
+# - The release PR merges: a tag and GitHub release per package
+#   (form-core-vX.Y.Z, ...), then the gates, then npm publish of the
+#   released packages, dependencies first, with provenance.
+#
+# npm auth: trusted publishing (OIDC). Each package on npmjs.com > Settings >
+# Trusted publishing names this repo and the workflow file
+# "release-please.yml". NPM_TOKEN is only a fallback until that is set up;
+# delete the secret once a release has published through OIDC.
+#
+# To check a release PR before merging it: Actions > Checks > Run workflow on
+# its branch. A PR opened with GITHUB_TOKEN starts no pull_request workflows.
+#
+# Branch protection on main: the Release-As push and the release PR need a
+# token allowed there. Add a RELEASE_TOKEN secret (a GitHub App token or a
+# fine-grained PAT with contents and pull requests: write).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Next release version (auto = from the commit titles)
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+env:
+  SKILLS: .agents/skills
+
+jobs:
+  release-as:
+    if: github.event_name == 'workflow_dispatch' && inputs.bump != 'auto'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+      - env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          # Linked versions: any package's manifest entry is the shared version.
+          version="$(node "$SKILLS/earcanjos-release-versioning/scripts/next-version.mjs" "$BUMP" .release-please-manifest.json packages/forms)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: release $version" -m "Release-As: $version"
+          git push origin HEAD:main
+          echo "Next release PR: $version" >> "$GITHUB_STEP_SUMMARY"
+
+  release-please:
+    needs: release-as
+    if: ${{ !cancelled() && needs.release-as.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      releases_created: ${{ steps.release.outputs.releases_created }}
+      paths_released: ${{ steps.release.outputs.paths_released }}
+      checks: ${{ steps.mode.outputs.checks }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      - if: steps.release.outputs.releases_created == 'true'
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .agents/skills/earcanjos-ci-on-demand
+            .github/ci-on-demand.json
+          sparse-checkout-cone-mode: false
+      - id: mode
+        if: steps.release.outputs.releases_created == 'true'
+        run: |
+          mode="$(node "$SKILLS/earcanjos-ci-on-demand/scripts/ci-kind.mjs" mode release)"
+          echo "checks=$([ "$mode" = always ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: release-please
+    # !cancelled(): release-as is usually skipped, and a skipped job anywhere
+    # upstream skips this one unless the condition says otherwise.
+    if: ${{ !cancelled() && needs.release-please.result == 'success' && needs.release-please.outputs.checks == 'true' }}
+    uses: ./.github/workflows/checks.yml
+    with:
+      verify: true
+    secrets: inherit
+
+  publish:
+    needs: [release-please, checks]
+    if: >-
+      !cancelled() && needs.release-please.outputs.releases_created == 'true'
+      && (needs.checks.result == 'success' || needs.checks.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@earcanjos/forms
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: npm publish (released packages, dependencies first)
+        env:
+          PATHS: ${{ needs.release-please.outputs.paths_released }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # fallback until trusted publishing is set up
+        run: |
+          for dir in form-types form-media form-geo form-core form-zip form-pdf forms; do
+            path="packages/$dir"
+            echo "$PATHS" | grep -q "\"$path\"" || continue
+            name="$(node -p "require('./$path/package.json').name")"
+            version="$(node -p "require('./$path/package.json').version")"
+            # A re-run skips what an earlier, partial run already published.
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version already on npm"; continue
+            fi
+            npm publish --workspace "$path"
+            echo "- [$name@$version](https://www.npmjs.com/package/$name/v/$version)" >> "$GITHUB_STEP_SUMMARY"
+          done
