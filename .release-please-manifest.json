@@ -5,5 +5,6 @@
   "packages/form-core": "0.2.1",
   "packages/form-zip": "0.2.1",
   "packages/form-pdf": "0.2.1",
+  "packages/form-pwa": "0.2.1",
   "packages/forms": "0.2.1"
 }

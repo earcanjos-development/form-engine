@@ -4,7 +4,7 @@ name: Release Please
 #
 # - Every push to main: Release Please keeps one release PR up to date.
 #   Leave it open while PRs pile up; merge it when you want a release.
-# - All seven packages share one version (linked-versions): a release bumps
+# - All packages share one version (linked-versions): a release bumps
 #   every package and every @earcanjos/* dependency range (node-workspace).
 # - Actions > Release Please > Run workflow, bump = patch, minor or major:
 #   the next release PR gets that version (an empty "Release-As" commit on
@@ -133,7 +133,7 @@ jobs:
         env:
           PATHS: ${{ needs.release-please.outputs.paths_released }}
         run: |
-          for dir in form-types form-media form-geo form-core form-zip form-pdf forms; do
+          for dir in form-types form-pwa form-media form-geo form-core form-zip form-pdf forms; do
             path="packages/$dir"
             echo "$PATHS" | grep -q "\"$path\"" || continue
             name="$(node -p "require('./$path/package.json').name")"
