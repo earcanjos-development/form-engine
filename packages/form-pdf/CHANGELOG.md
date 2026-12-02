@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/earcanjos-development/form-engine/compare/form-pdf-v0.2.1...form-pdf-v0.2.1) (2026-12-02)
+
+
+### Chores
+
+* **form-pdf:** Synchronize forms versions
+
 ## [0.2.1](https://github.com/earcanjos-development/form-engine/compare/form-pdf-v0.2.0...form-pdf-v0.2.1) (2026-12-02)
 
 

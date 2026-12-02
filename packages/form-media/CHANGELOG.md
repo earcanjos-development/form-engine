@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/earcanjos-development/form-engine/compare/form-media-v0.2.1...form-media-v0.2.1) (2026-12-02)
+
+
+### Chores
+
+* **form-media:** Synchronize forms versions
+
 ## [0.2.1](https://github.com/earcanjos-development/form-engine/compare/form-media-v0.2.0...form-media-v0.2.1) (2026-12-02)
 
 
