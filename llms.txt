@@ -38,5 +38,6 @@ Published as `@earcanjos/*` on npm (v0.2.0). Source: https://github.com/earcanjo
 - Types-first: Zod schemas in form-types; types derived via z.infer.
 
 ## Publish
-- CI: push a `v*` tag → builds, tests, publishes all 7 packages.
-- Local: `OTP=123456 npm run publish:local`
+- Release Please keeps one release PR up to date on every push to main; merge it when you want to release.
+- All seven packages share one version (linked-versions); the release PR merge tags, gates and publishes them, dependencies first.
+- npm auth is trusted publishing (OIDC); NPM_TOKEN stays only as fallback until the packages are configured on npmjs.com and one release has published through it.
