@@ -31,5 +31,14 @@
     "@earcanjos/form-geo": "^0.1.1",
     "@earcanjos/form-zip": "^0.1.1",
     "@earcanjos/form-pdf": "^0.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/earcanjos-development/form-engine.git",
+    "directory": "packages/forms"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

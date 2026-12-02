@@ -1,0 +1,10 @@
+{
+  "budget": "public",
+  "gates": "npm run ci",
+  "ci": {
+    "code": "always"
+  },
+  "smoke": {
+    "urls": []
+  }
+}

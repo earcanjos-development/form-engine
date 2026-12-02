@@ -55,16 +55,26 @@ contrast maths (`@earcanjos/form-core/contrast`).
    `name`, `exports`, `dependencies` and `references`.
 2. Add it to `packages/tsconfig.json` `references`, and to the umbrella
    (`packages/forms`: `index.ts` and its `dependencies`).
-3. Add it to `llms.txt`.
+3. Add it to `llms.txt`, and to `release-please-config.json` (`packages`
+   and the `linked-versions` components), `.release-please-manifest.json`
+   (the current shared version) and the publish order in
+   `.github/workflows/release-please.yml`.
 4. Run `npm run typecheck`, `npm run build`, `npm test` and
    `npm run fallow -- audit --base main`.
 
 ## Publishing
 
-All packages publish together at one version. Pushing a `v*` tag runs
-`.github/workflows/publish.yml` (build, test, `npm publish` for each
-package). `npm run publish:local` with `OTP=<code>` does the same by hand.
-Ask before either (see `AGENTS.md`).
+All packages share one version and publish only from CI, never by hand:
+
+1. Merged PRs pile up in one Release Please PR ("chore: release main").
+   Its version comes from the PR titles (`feat:` minor, `fix:` patch while
+   below 1.0); Actions > Release Please > Run workflow > `bump` forces one.
+2. Merging it tags each package (`form-core-vX.Y.Z`, ...), creates the
+   GitHub releases and the per-package `CHANGELOG.md`, runs the gates, then
+   `npm publish` for every package, dependencies first, with provenance
+   (npm trusted publishing, `.github/workflows/release-please.yml`).
+
+Ask before merging the release PR (see `AGENTS.md`).
 
 ## Package map
 

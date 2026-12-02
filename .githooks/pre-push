@@ -1,0 +1,5 @@
+#!/bin/sh
+# CI on demand (earcanjos-ci-on-demand): runs the repo's gates before a push,
+# unless the push is docs only. SKIP_GATES=1 git push skips it once.
+# Enable once per clone: git config core.hooksPath .githooks
+exec node .agents/skills/earcanjos-ci-on-demand/scripts/ci-kind.mjs hook pre-push "$@"

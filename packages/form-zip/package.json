@@ -28,5 +28,14 @@
     "@earcanjos/form-types": "^0.1.1",
     "@earcanjos/form-media": "^0.1.1",
     "fflate": "^0.8.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/earcanjos-development/form-engine.git",
+    "directory": "packages/form-zip"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

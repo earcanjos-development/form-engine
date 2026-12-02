@@ -1,0 +1,76 @@
+name: CI
+# CI on demand (earcanjos-ci-on-demand). Every PR gets a cheap classify job
+# (about 10 s: it reads the PR's file list over the API, no install) that
+# labels the PR with its kind and decides whether the checks run:
+# - the kind's mode in .github/ci-on-demand.json is "always", or
+# - the PR carries the `ci` label (add it to ask; it stays, so later pushes
+#   run too), or
+# - someone runs this workflow by hand on the branch (Run workflow).
+# Otherwise the PR gets the `needs-ci` label and the checks are skipped.
+#
+# Branch protection: require the `ci-result` check only. It reports on every
+# PR and passes when the checks passed or were not needed. The decision
+# depends only on the commit and its labels, so a later run cannot turn an
+# earlier failure into a skip.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    # Repos WITHOUT required checks may also skip the classify job on
+    # docs-only PRs (saves about 1 billed minute each). Never with branch
+    # protection: a workflow skipped this way reports no check at all.
+    # paths-ignore: ["docs/**", "**/*.md", ".agents/**", "changelog.d/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  CI_KIND: .agents/skills/earcanjos-ci-on-demand/scripts/ci-kind.mjs
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      kind: ${{ steps.classify.outputs.kind }}
+      run: ${{ steps.classify.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .agents/skills/earcanjos-ci-on-demand
+            .github/ci-on-demand.json
+          sparse-checkout-cone-mode: false
+      - id: classify
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node "$CI_KIND" pr
+
+  checks:
+    needs: classify
+    if: needs.classify.outputs.run == 'true'
+    uses: ./.github/workflows/checks.yml
+    with:
+      verify: true
+    secrets: inherit
+
+  ci-result:
+    needs: [classify, checks]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          CLASSIFY: ${{ needs.classify.result }}
+          CHECKS: ${{ needs.checks.result }}
+          KIND: ${{ needs.classify.outputs.kind }}
+        run: |
+          echo "kind: $KIND, classify: $CLASSIFY, checks: $CHECKS"
+          [ "$CLASSIFY" = success ] || exit 1
+          case "$CHECKS" in success|skipped) ;; *) exit 1 ;; esac
