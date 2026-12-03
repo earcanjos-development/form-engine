@@ -136,6 +136,20 @@ Start from [templates/release-please.yml](./templates/release-please.yml)
    while the manifest still said 0.0.1).
 2. `bootstrap-sha` is read only until the first release exists. After that the
    last release tag is the starting point.
+   - A monorepo's releases are tagged `<component>-vX.Y.Z`; older hand-made
+     `vX.Y.Z` tags do not count, so the first run starts from
+     `bootstrap-sha`. Set it to the commit of the last release made before
+     adoption, and the manifest to that release's version.
+   - If a release is still made the old way while the adoption PR is open,
+     move both to that release before merging (form-engine, 2026-12-02: 0.2.0
+     was tagged by hand during its adoption PR; left as it was, the first
+     release PR would have proposed 0.2.0 again).
+   - Check before merging, against the adoption branch:
+     `npx release-please@17 release-pr --dry-run --token "$(gh auth token)"
+     --repo-url <owner>/<repo> --target-branch <branch>`. It prints the PR it
+     would open: the versions, the changelog per package and, with
+     `node-workspace`, the dependency ranges it bumps. Right after
+     adoption it should open nothing, or only what is unreleased.
 3. Check the repo setting before the first `feat:` or `fix:` lands:
    `gh api repos/{owner}/{repo}/actions/permissions/workflow` must show
    `"can_approve_pull_request_reviews": true`. Without it the job still passes
