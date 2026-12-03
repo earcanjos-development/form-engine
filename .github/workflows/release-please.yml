@@ -145,11 +145,22 @@ jobs:
               echo "::error::$name is not on npm yet. Publish it once by hand (npm publish --workspace $path --provenance=false), add it to sources/npm-packages.json in earcanjos-development/skills, run node scripts/npm-trust.mjs --apply there, then re-run this job."
               failed=1; continue
             fi
-            # A re-run skips what an earlier, partial run already published.
-            if npm view "$name@$version" version >/dev/null 2>&1; then
-              echo "$name@$version already on npm"; continue
+            # The registry, not `npm view`, decides "already published": inside
+            # the processing window a just-published version still 404s on
+            # `npm view` (the learning — app repo
+            # docs/solutions/npm-publish-processing-window.md), so a re-publish
+            # attempt must treat the registry's "cannot publish over" conflict
+            # as a skip, not a mid-loop death.
+            if output="$(npm publish --workspace "$path" 2>&1)"; then
+              echo "$output"
+            elif echo "$output" | grep -qiE "cannot publish over|EPUBLISHCONFLICT"; then
+              echo "$output"
+              echo "$name@$version already on npm (the registry refused the re-publish)"
+            else
+              echo "$output"
+              failed=1
+              continue
             fi
-            npm publish --workspace "$path"
             echo "- [$name@$version](https://www.npmjs.com/package/$name/v/$version)" >> "$GITHUB_STEP_SUMMARY"
           done
           exit "$failed"
