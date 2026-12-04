@@ -37,6 +37,10 @@ it. `llms.txt` lists every package and its exports.
   Node ESM. A workspace dependency is also a `tsconfig.json` reference.
 - Sensitive areas: the public exports of every package (inquerito-casa and
   any npm user depend on them), and `form-zip`'s hostile-archive checks.
+- A new package goes in four places: `release-please-config.json`
+  (`packages` and `linked-versions`), `.release-please-manifest.json` and the
+  publish loop in `release-please.yml`, after its `@earcanjos/*` dependencies.
+  `test/release-config.test.ts` checks all four.
 
 ## Skills
 
