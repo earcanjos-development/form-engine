@@ -83,8 +83,9 @@ Alternatives, for repos outside ours where Release Please does not fit:
 
 Workflows, config and per-language files are in
 [references/github.md](./references/github.md),
-[references/python.md](./references/python.md) and
-[references/gitlab-bitbucket.md](./references/gitlab-bitbucket.md).
+[references/python.md](./references/python.md),
+[references/gitlab-bitbucket.md](./references/gitlab-bitbucket.md) and, for
+packages published to npm, [references/npm.md](./references/npm.md).
 
 ## Releasing: when, which version, and checks
 
@@ -108,7 +109,8 @@ Start from [templates/release-please.yml](./templates/release-please.yml)
 - **Protected `main`:** the Release-As push and the release PR need a
   `RELEASE_TOKEN` secret (fine-grained PAT or app token, contents and pull
   requests write, allowed to bypass). Without protection `GITHUB_TOKEN` is
-  enough.
+  enough. The ruleset, the token and how to test both:
+  [references/github.md](./references/github.md), "Protect `main`".
 
 ## Rules
 

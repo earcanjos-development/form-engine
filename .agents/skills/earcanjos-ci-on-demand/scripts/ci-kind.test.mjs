@@ -7,8 +7,12 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import {
+  BUDGETS,
+  TITLE_CHECK,
   ciLine,
   claudeVerdict,
+  commandTitle,
+  titleProblem,
   classify,
   decide,
   globToRegExp,
@@ -53,6 +57,28 @@ test("budgets: private asks for everything, public always runs release and infra
   assert.equal(classify(["CHANGELOG.md"], pub).mode, "always");
   assert.equal(classify([".github/x.yml"], pub).mode, "always");
   assert.equal(classify(["src/a.ts"], pub).mode, "on-request");
+});
+
+test("budgets: private:free and private:minimal ask for everything; private:medium always runs release", () => {
+  const load = (budget) => loadConfig(JSON.stringify({ budget }));
+  for (const b of ["private:free", "private:minimal"]) {
+    for (const f of ["CHANGELOG.md", ".github/x.yml", "src/a.ts"]) assert.equal(classify([f], load(b)).mode, "on-request", `${b} ${f}`);
+  }
+  assert.equal(classify(["CHANGELOG.md"], load("private:medium")).mode, "always");
+  assert.equal(classify([".github/x.yml"], load("private:medium")).mode, "on-request");
+  for (const b of Object.keys(BUDGETS)) assert.ok(TITLE_CHECK[b], `${b} says where titles are checked`);
+});
+
+test("titles: Conventional Commits with the repo's types", () => {
+  assert.equal(titleProblem("feat: add x"), null);
+  assert.equal(titleProblem("fix(cli)!: drop y"), null);
+  assert.match(titleProblem("Add x"), /not a Conventional Commit/);
+  assert.match(titleProblem("feat:x"), /not a Conventional Commit/);
+  assert.match(titleProblem("wip: x"), /not one of/);
+  assert.match(titleProblem("style: x", ["feat", "fix"]), /not one of feat, fix/);
+  assert.equal(commandTitle('gh pr create --title "feat: a b" --body x'), "feat: a b");
+  assert.equal(commandTitle("gh api repos/o/r/pulls -X POST -f title='fix: c' -F body=@f"), "fix: c");
+  assert.equal(commandTitle("gh pr create --fill"), null);
 });
 
 test("config: overrides per kind, custom paths, bad values fail loudly", () => {
@@ -117,6 +143,11 @@ test("claude hook: blocks gh pr create without a CI: line, reads body files", ()
   assert.equal(claudeVerdict(cmd("gh pr create -t t --body-file /tmp/n.md"), read), "missing");
   assert.equal(claudeVerdict(cmd("gh api repos/o/r/pulls -X POST -f title=t -F body=@/tmp/n.md"), read), "missing");
   assert.equal(claudeVerdict(cmd("gh pr view 3")), null);
+  const local = { titleTypes: ["feat", "fix"] };
+  const withCi = 'gh pr create --title "Add x" --body "x\nCI: docs only, no CI run."';
+  assert.equal(claudeVerdict(cmd(withCi)), null, "titles are checked only when the budget checks them locally");
+  assert.equal(claudeVerdict(cmd(withCi), read, local), "title");
+  assert.equal(claudeVerdict(cmd(withCi.replace("Add x", "feat: add x")), read, local), null);
 });
 
 function repo() {
