@@ -12,6 +12,7 @@
 //   pr                   GitHub Actions: classify the PR, label it, set outputs
 //   mode <kind>          print the CI mode of a kind: always | on-request
 //   gates                print the repo's gates command ("" when none)
+//   title <title>        exit 1 unless the PR title is a Conventional Commit
 //   hook pre-push        git hook: run the gates when the push needs them
 //   hook claude          Claude Code PreToolUse: a PR body needs a CI: line
 //
@@ -47,11 +48,37 @@ export const DEFAULT_PATHS = {
 export const RELEASE_BRANCH = /^release-please--|^changeset-release\//;
 
 // What a budget runs without being asked. "on-request" runs on the `ci` label
-// or a manual run only.
+// or a manual run only. The `private:*` budgets are for a private repo on a
+// plan without branch protection (GitHub Free): nothing can require a check,
+// so they have no `ci-result` job (their files: scripts/ci-setup.mjs).
+const ON_REQUEST = { release: "on-request", infra: "on-request", docs: "on-request", code: "on-request" };
 export const BUDGETS = {
-  private: { release: "on-request", infra: "on-request", docs: "on-request", code: "on-request" },
   public: { release: "always", infra: "always", docs: "on-request", code: "on-request" },
+  private: ON_REQUEST,
+  "private:free": ON_REQUEST,
+  "private:minimal": ON_REQUEST,
+  "private:medium": { ...ON_REQUEST, release: "always" },
 };
+
+// Where the PR title (the squash commit Release Please reads) is checked:
+// "github" by the PR title workflow, "local" by `ci-kind.mjs title` and the
+// Claude Code hook, for budgets that spend no minute on it.
+export const TITLE_CHECK = {
+  public: "github",
+  private: "github",
+  "private:free": "local",
+  "private:minimal": "local",
+  "private:medium": "github",
+};
+export const DEFAULT_TITLE_TYPES = ["feat", "fix", "perf", "docs", "style", "refactor", "test", "build", "ci", "chore", "revert"];
+
+// A Conventional Commit PR title: "type: x", "type(scope): x", "type!: x".
+export function titleProblem(title, types = DEFAULT_TITLE_TYPES) {
+  const m = /^([a-z]+)(\([^()]+\))?!?: \S/.exec(String(title ?? ""));
+  if (!m) return `"${title}" is not a Conventional Commit title ("type: what changed")`;
+  if (!types.includes(m[1])) return `type "${m[1]}" is not one of ${types.join(", ")}`;
+  return null;
+}
 
 export function globToRegExp(glob) {
   let re = "";
@@ -92,6 +119,7 @@ export function loadConfig(text) {
     paths,
     gates: raw.gates ?? "",
     prePush: raw.prePush ?? true,
+    titleTypes: raw.titleTypes ?? DEFAULT_TITLE_TYPES,
     smoke: raw.smoke ?? { urls: [] },
   };
 }
@@ -179,10 +207,23 @@ export function hasCiLine(text) {
 
 const PR_CREATE = /\bgh\s+pr\s+create\b|\bgh\s+api\s+\S*\/pulls\b[^|;&]*-X\s+POST/;
 
-// Returns null to allow, or the reason to block.
-export function claudeVerdict(input, readFile = (p) => readFileSync(p, "utf8")) {
+const TITLE_ARG = /(?:--title|-t|-f\s+"?title=)\s*=?\s*("([^"]*)"|'([^']*)'|(\S+))/;
+
+export function commandTitle(command) {
+  const m = TITLE_ARG.exec(command);
+  return m ? (m[2] ?? m[3] ?? m[4]) : null;
+}
+
+// Returns null to allow, or the reason to block: "title" (only when
+// titleTypes is given, i.e. the budget checks titles locally) or "missing"
+// (no CI: line).
+export function claudeVerdict(input, readFile = (p) => readFileSync(p, "utf8"), { titleTypes } = {}) {
   const command = input?.tool_input?.command ?? "";
   if (!PR_CREATE.test(command)) return null;
+  if (titleTypes) {
+    const title = commandTitle(command);
+    if (title !== null && titleProblem(title, titleTypes)) return "title";
+  }
   let text = command;
   const file = /(?:--body-file|-F\s+body=@)\s*=?\s*("([^"]+)"|'([^']+)'|(\S+))/.exec(command);
   if (file) {
@@ -292,6 +333,11 @@ async function main([command, ...args]) {
     case "gates":
       console.log(config.gates);
       return 0;
+    case "title": {
+      const problem = titleProblem(args.join(" "), config.titleTypes);
+      if (problem) console.error(`ci-on-demand: PR title: ${problem}`);
+      return problem ? 1 : 0;
+    }
     case "hook":
       if (args[0] === "pre-push") {
         if (process.env.SKIP_GATES === "1") {
@@ -309,7 +355,13 @@ async function main([command, ...args]) {
       }
       if (args[0] === "claude") {
         const input = JSON.parse(readStdin() || "{}");
-        if (!claudeVerdict(input)) return 0;
+        const local = TITLE_CHECK[config.budget] === "local";
+        const verdict = claudeVerdict(input, undefined, { titleTypes: local ? config.titleTypes : undefined });
+        if (!verdict) return 0;
+        if (verdict === "title") {
+          console.error(`ci-on-demand: PR title: ${titleProblem(commandTitle(input.tool_input.command), config.titleTypes)}`);
+          return 2;
+        }
         let hint = "";
         try {
           const branch = git("rev-parse", "--abbrev-ref", "HEAD");
@@ -321,7 +373,7 @@ async function main([command, ...args]) {
       }
       throw new Error("hook: pre-push or claude");
     default:
-      console.error("usage: ci-kind.mjs classify|branch|pr|mode <kind>|gates|hook pre-push|hook claude");
+      console.error("usage: ci-kind.mjs classify|branch|pr|mode <kind>|gates|title <title>|hook pre-push|hook claude");
       return 1;
   }
 }
