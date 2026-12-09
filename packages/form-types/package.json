@@ -1,6 +1,6 @@
 {
   "name": "@earcanjos/form-types",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Shared domain types and Zod schemas (Survey, Question, Response, GeoPoint, SurveyInstance) plus ISO-date validation",
   "license": "MIT",
   "files": [
