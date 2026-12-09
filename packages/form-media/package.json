@@ -1,6 +1,6 @@
 {
   "name": "@earcanjos/form-media",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Media pipeline: image format sniffing, canvas compression, filename sanitization, getUserMedia camera controller",
   "license": "MIT",
   "files": [
@@ -45,7 +45,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@earcanjos/form-types": "^0.2.1"
+    "@earcanjos/form-types": "^0.3.0"
   },
   "repository": {
     "type": "git",

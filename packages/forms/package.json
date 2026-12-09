@@ -1,6 +1,6 @@
 {
   "name": "@earcanjos/forms",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Umbrella: the full form/questionnaire engine, re-exporting every subpackage",
   "license": "MIT",
   "files": [
@@ -25,12 +25,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@earcanjos/form-types": "^0.2.1",
-    "@earcanjos/form-core": "^0.2.1",
-    "@earcanjos/form-media": "^0.2.1",
-    "@earcanjos/form-geo": "^0.2.1",
-    "@earcanjos/form-zip": "^0.2.1",
-    "@earcanjos/form-pdf": "^0.2.1"
+    "@earcanjos/form-types": "^0.3.0",
+    "@earcanjos/form-core": "^0.3.0",
+    "@earcanjos/form-media": "^0.3.0",
+    "@earcanjos/form-geo": "^0.3.0",
+    "@earcanjos/form-zip": "^0.3.0",
+    "@earcanjos/form-pdf": "^0.3.0"
   },
   "repository": {
     "type": "git",

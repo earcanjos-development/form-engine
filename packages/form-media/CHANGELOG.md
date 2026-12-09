@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/earcanjos-development/form-engine/compare/form-media-v0.2.1...form-media-v0.3.0) (2026-12-09)
+
+
+### Chores
+
+* **form-media:** Synchronize forms versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @earcanjos/form-types bumped from ^0.2.1 to ^0.3.0
+
 ## [0.2.1](https://github.com/earcanjos-development/form-engine/compare/form-media-v0.2.1...form-media-v0.2.1) (2026-12-02)
 
 
