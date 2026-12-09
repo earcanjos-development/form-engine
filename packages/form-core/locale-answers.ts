@@ -1,10 +1,11 @@
-import type { SurveyDefinition } from "@earcanjos/form-types";
+import type { Question, SurveyDefinition } from "@earcanjos/form-types";
 
 // A pt<->en survey swap keeps the same session, but option *labels* differ
 // between locales while their order does not. So a `multiple-choice` answer
-// round-trips through its option index; every other answer type carries over
-// unchanged. A value that is not in the source options (the `allowNewValues`
-// escape hatch) is carried across verbatim.
+// round-trips through its option index, and a `multi` selection does the
+// same element-wise; every other answer type carries over unchanged. A
+// value that is not in the source options (the `allowNewValues` escape
+// hatch) is carried across verbatim.
 export function remapAnswersToSurvey(
   source: SurveyDefinition,
   target: SurveyDefinition,
@@ -24,25 +25,69 @@ export function remapAnswersToSurvey(
       continue;
     }
 
-    if (sourceQuestion?.type === "multiple-choice" && targetQuestion.type === "multiple-choice") {
-      const sourceOptions = sourceQuestion.options ?? [];
-      const targetOptions = targetQuestion.options ?? [];
-      const index = sourceOptions.indexOf(String(value));
-
-      if (index >= 0) {
-        if (index < targetOptions.length) {
-          remapped[questionId] = targetOptions[index];
-        }
-        continue;
-      }
-
-      // Not a listed option: a custom value from `allowNewValues`. Keep it.
-      remapped[questionId] = value;
-      continue;
+    const mapped = remapAnswer(sourceQuestion, targetQuestion, value);
+    if (mapped !== undefined) {
+      remapped[questionId] = mapped;
     }
-
-    remapped[questionId] = value;
   }
 
   return remapped;
+}
+
+/** One answer across the locale swap: the remapped value, or undefined when
+ *  nothing honest survives — the caller then drops the key. */
+function remapAnswer(
+  sourceQuestion: Question | undefined,
+  targetQuestion: Question,
+  value: unknown,
+): unknown {
+  if (sourceQuestion?.type === "multiple-choice" && targetQuestion.type === "multiple-choice") {
+    return entryByIndex(sourceQuestion, targetQuestion, value);
+  }
+
+  if (sourceQuestion?.type === "multi" && targetQuestion.type === "multi") {
+    // Not the selection array a multi answer should be — carry it across
+    // rather than inventing structure the source never had.
+    if (!Array.isArray(value)) {
+      return value;
+    }
+    return remapSelection(sourceQuestion, targetQuestion, value);
+  }
+
+  return value;
+}
+
+/**
+ * Every entry of a multi selection through its option index. undefined when
+ * a non-empty selection lost every entry (the multiple-choice drop rule,
+ * array form); a deliberate empty selection stays empty.
+ */
+function remapSelection(
+  sourceQuestion: Question,
+  targetQuestion: Question,
+  value: unknown[],
+): unknown[] | undefined {
+  const selection = value
+    .map((entry) => entryByIndex(sourceQuestion, targetQuestion, entry))
+    .filter((entry) => entry !== undefined);
+  return selection.length > 0 || value.length === 0 ? selection : undefined;
+}
+
+/**
+ * One answer entry through its option index: the target's label at the
+ * same index, the entry itself when it is a custom value (`allowNewValues`),
+ * or undefined when the target dropped that option slot — never silently
+ * relabelling an entry with the wrong option.
+ */
+function entryByIndex(
+  sourceQuestion: Question,
+  targetQuestion: Question,
+  entry: unknown,
+): unknown {
+  const index = (sourceQuestion.options ?? []).indexOf(String(entry));
+  if (index < 0) {
+    return entry;
+  }
+  const targetOptions = targetQuestion.options ?? [];
+  return index < targetOptions.length ? targetOptions[index] : undefined;
 }

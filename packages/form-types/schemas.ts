@@ -75,7 +75,7 @@ const semverRegex = /^\d+\.\d+\.\d+$/;
 const surveyQuestionsSchema = z.array(
   z.object({
     id: z.string(),
-    type: z.enum(["text", "multiple-choice", "checkbox", "image", "number", "date", "textarea"]),
+    type: z.enum(["text", "multiple-choice", "checkbox", "multi", "image", "number", "date", "textarea"]),
     label: z.string(),
     description: z.string().optional(),
     required: z.boolean().default(false),
@@ -155,7 +155,7 @@ export const MAX_CHANGELOG_ENTRIES = 100;
 
 export const QuestionSchema = z.object({
   id: z.string(),
-  type: z.enum(["text", "multiple-choice", "checkbox", "image", "number", "date", "textarea"]),
+  type: z.enum(["text", "multiple-choice", "checkbox", "multi", "image", "number", "date", "textarea"]),
   label: z.string(),
   description: z.string().optional(),
   required: z.boolean().default(false),

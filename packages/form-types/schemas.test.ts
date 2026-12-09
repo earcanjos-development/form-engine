@@ -294,6 +294,33 @@ describe("Batch B2: L1 new question types", () => {
   });
 });
 
+describe("multi question type", () => {
+  it("QuestionSchema accepts a multi question carrying options", () => {
+    expect(() =>
+      QuestionSchema.parse({
+        id: "q1",
+        type: "multi",
+        label: "Built-in appliances included?",
+        required: false,
+        options: ["Stove", "Fridge", "Dishwasher"],
+      }),
+    ).not.toThrow();
+  });
+
+  it("SurveySchema accepts a survey carrying a multi question", () => {
+    expect(() =>
+      SurveySchema.parse({
+        version: "1.0.0",
+        title: "T",
+        description: "D",
+        questions: [
+          { id: "q1", type: "multi", label: "Appliances", required: false, options: ["A", "B"] },
+        ],
+      }),
+    ).not.toThrow();
+  });
+});
+
 describe("Batch B2: L1 ResponseSchema with typed answers", () => {
   it("accepts number, date, and textarea answer values", () => {
     const response = {

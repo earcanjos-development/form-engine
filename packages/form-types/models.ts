@@ -13,6 +13,11 @@ export type QuestionType =
   | "text"
   | "multiple-choice"
   | "checkbox"
+  // Multi-select: `options` lists the choices, the answer is the array of
+  // selected labels. Shares multiple-choice's option-index locale contract
+  // (labels differ per language, order never does); `required` means at
+  // least one selection — an empty array is not an answer.
+  | "multi"
   | "image"
   | "number"
   | "date"
