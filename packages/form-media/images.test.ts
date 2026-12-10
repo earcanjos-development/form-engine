@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { captureImage, validateImage, compressImage, decodeImageDimensions } from "./images";
 import { ImageAttachment } from "@earcanjos/form-types";
 
@@ -115,29 +115,65 @@ describe("decodeImageDimensions", () => {
     expect(result).toEqual({ width: 4, height: 3 });
   });
 
-  it("returns 4:3 fallback for empty data URL", async () => {
-    const result = await decodeImageDimensions("data:image/jpeg;base64,");
-    expect(result).toEqual({ width: 4, height: 3 });
-  });
-
   it("returns 4:3 fallback for malformed base64", async () => {
     const result = await decodeImageDimensions("data:image/jpeg;base64,!!!invalid!!!");
     expect(result).toEqual({ width: 4, height: 3 });
   });
 
-  it("accepts valid JPEG data URL format", async () => {
-    const tinyPng =
-      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-    const result = await decodeImageDimensions(tinyPng);
-    expect(result.width).toBeGreaterThanOrEqual(1);
-    expect(result.height).toBeGreaterThanOrEqual(1);
+  // jsdom ships no image decoder: no load or error event ever fires on its
+  // own (on vitest <= 3 the error event happened to fire; on 5 nothing
+  // does, and the promise would hang). Each test drives the branch it
+  // means to cover through a stubbed Image.
+  const fakeImage = (behavior: "decode" | "error", width = 1, height = 1) =>
+    class FakeImage {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      naturalWidth = 0;
+      naturalHeight = 0;
+      set src(_url: string) {
+        queueMicrotask(() => {
+          if (behavior === "decode") {
+            this.naturalWidth = width;
+            this.naturalHeight = height;
+            this.onload?.();
+          } else {
+            this.onerror?.();
+          }
+        });
+      }
+    };
+
+  it("returns 4:3 fallback for empty data URL via the error path", async () => {
+    vi.stubGlobal("Image", fakeImage("error"));
+    try {
+      const result = await decodeImageDimensions("data:image/jpeg;base64,");
+      expect(result).toEqual({ width: 4, height: 3 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
-  it("returns valid dimensions for a minimal 1x1 PNG", async () => {
-    const png1x1 =
-      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQI12NgAAIABQABNjN9GQAAAABJRU5ErkJggg==";
-    const result = await decodeImageDimensions(png1x1);
-    expect(result.width).toBeGreaterThanOrEqual(1);
-    expect(result.height).toBeGreaterThanOrEqual(1);
+  it("accepts a valid image data URL through the load path", async () => {
+    vi.stubGlobal("Image", fakeImage("decode", 2, 3));
+    try {
+      const tinyPng =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+      const result = await decodeImageDimensions(tinyPng);
+      expect(result).toEqual({ width: 2, height: 3 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("returns the decoded dimensions for a minimal 1x1 PNG", async () => {
+    vi.stubGlobal("Image", fakeImage("decode", 1, 1));
+    try {
+      const png1x1 =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQI12NgAAIABQABNjN9GQAAAABJRU5ErkJggg==";
+      const result = await decodeImageDimensions(png1x1);
+      expect(result).toEqual({ width: 1, height: 1 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
