@@ -64,6 +64,14 @@ it. `llms.txt` lists every package and its exports.
   and release PRs; docs-only PRs skip it (the `ci` label asks for it).
   Require only the `ci-result` check. The PR body ends with the `CI:` line
   from `node .agents/skills/earcanjos-ci-on-demand/scripts/ci-kind.mjs branch`.
+- Security checks are optional and never auto-triggered
+  (`earcanjos-security-audit`, skills ADR 0017): Actions > Security > Run
+  workflow, tick `audit` (npm audit behind the threshold and allowlist in
+  `.github/security-audit.json`) or `sca` (Safeguard SCA, metered - free
+  tier 100 components a month - needs the `SAFEGUARD_API_KEY` secret).
+  Locally: `node .agents/skills/earcanjos-security-audit/scripts/audit.mjs
+  check` (or `fix`; `--force` is refused). The wiring is guarded by
+  `audit-setup.mjs check`.
 - Releases (`earcanjos-release-versioning`): Release Please, one shared
   version for every package; see `packages/README.md` Publishing. Never
   edit a version, a `CHANGELOG.md` or the manifest by hand, never push a

@@ -1,0 +1,4 @@
+{
+  "audit": { "minSeverity": "high", "allow": [] },
+  "sca": { "failOn": "critical", "version": "", "projectId": "" }
+}

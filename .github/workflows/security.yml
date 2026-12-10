@@ -1,0 +1,55 @@
+name: Security
+# Optional security checks (earcanjos-security-audit). Nothing here runs
+# unless asked:
+# - by hand: Actions > Security > Run workflow, tick a step, pick the branch;
+# - from any workflow that calls this file (uses:
+#   ./.github/workflows/security.yml, with: audit: true, sca: true,
+#   secrets: inherit) - a release workflow is the natural caller.
+# The audit step reads the lockfile (no install, seconds). The Safeguard
+# SCA step is metered by the plan (the free tier scans 100 components a
+# month), so it stays off every automatic trigger on purpose.
+
+on:
+  workflow_dispatch:
+    inputs:
+      audit:
+        description: npm audit gate ("audit" in .github/security-audit.json)
+        type: boolean
+        default: false
+      sca:
+        description: Safeguard SCA (metered; needs SAFEGUARD_API_KEY)
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      audit:
+        type: boolean
+        default: false
+      sca:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  SCRIPTS: .agents/skills/earcanjos-security-audit/scripts
+
+jobs:
+  audit:
+    if: inputs.audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: node "$SCRIPTS/audit.mjs" check
+
+  sca:
+    if: inputs.sca
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - run: node "$SCRIPTS/sca.mjs"
+        env:
+          SAFEGUARD_API_KEY: ${{ secrets.SAFEGUARD_API_KEY }}
