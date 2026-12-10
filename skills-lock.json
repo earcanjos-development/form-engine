@@ -73,6 +73,14 @@
       "computedHash": "f0b8e0fa81b39cabb769f86e0e6801037ad94de9df13ad2f94819184afc991bb",
       "skillName": "release-versioning"
     },
+    "earcanjos-security-audit": {
+      "source": "earcanjos-development/skills",
+      "commit": "499a2ad5b7103aaaf73b30505588ff36f49e8bb3",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/security-audit/SKILL.md",
+      "computedHash": "2dace51ba0e2ba67fbc1cdd82475a0f863950d408109db724ad3a1356043ad78",
+      "skillName": "security-audit"
+    },
     "earcanjos-skills-upgrade": {
       "source": "earcanjos-development/skills",
       "commit": "31a5c9bb45f283c192978540d2699bf4d60ca3d4",
