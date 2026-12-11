@@ -1,6 +1,6 @@
 {
   "name": "@earcanjos/form-pwa",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Build-side brand mapping to web app manifests and vite-plugin-pwa options (Node, not browser runtime)",
   "license": "MIT",
   "files": [

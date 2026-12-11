@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/earcanjos-development/form-engine/compare/form-core-v0.3.0...form-core-v0.4.0) (2026-12-11)
+
+
+### Chores
+
+* release 0.4.0 ([e66e836](https://github.com/earcanjos-development/form-engine/commit/e66e836665f7e54ba8510ac4a88c105adedd1374))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @earcanjos/form-types bumped from ^0.3.0 to ^0.4.0
+    * @earcanjos/form-media bumped from ^0.3.0 to ^0.4.0
+
 ## [0.3.0](https://github.com/earcanjos-development/form-engine/compare/form-core-v0.2.1...form-core-v0.3.0) (2026-12-09)
 
 
