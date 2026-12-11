@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/earcanjos-development/form-engine/compare/form-pwa-v0.4.0...form-pwa-v0.5.0) (2026-12-11)
+
+
+### Chores
+
+* **form-pwa:** Synchronize forms versions
+
 ## [0.4.0](https://github.com/earcanjos-development/form-engine/compare/form-pwa-v0.3.0...form-pwa-v0.4.0) (2026-12-11)
 
 

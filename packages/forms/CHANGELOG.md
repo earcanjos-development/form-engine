@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.5.0](https://github.com/earcanjos-development/form-engine/compare/forms-v0.4.0...forms-v0.5.0) (2026-12-11)
+
+
+### Features
+
+* add @earcanjos/form-xlsx (vendored SheetJS template patching) ([#31](https://github.com/earcanjos-development/form-engine/issues/31)) ([b06b517](https://github.com/earcanjos-development/form-engine/commit/b06b517cf438dcaa22e82371951aaa8a5bcad1c9))
+* swap form-xlsx engine from vendored SheetJS to hucre ([#35](https://github.com/earcanjos-development/form-engine/issues/35)) ([6bc0070](https://github.com/earcanjos-development/form-engine/commit/6bc00700735bee4d334c58af58eeb72ec39a126a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @earcanjos/form-types bumped from ^0.4.0 to ^0.5.0
+    * @earcanjos/form-core bumped from ^0.4.0 to ^0.5.0
+    * @earcanjos/form-media bumped from ^0.4.0 to ^0.5.0
+    * @earcanjos/form-geo bumped from ^0.4.0 to ^0.5.0
+    * @earcanjos/form-zip bumped from ^0.4.0 to ^0.5.0
+    * @earcanjos/form-pdf bumped from ^0.4.0 to ^0.5.0
+    * @earcanjos/form-xlsx bumped from ^0.4.0 to ^0.5.0
+
 ## [0.4.0](https://github.com/earcanjos-development/form-engine/compare/forms-v0.3.0...forms-v0.4.0) (2026-12-11)
 
 

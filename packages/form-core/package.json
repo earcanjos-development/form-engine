@@ -1,6 +1,6 @@
 {
   "name": "@earcanjos/form-core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Questionnaire engine core: branching, answers, locale remap, survey files, management, migration, roles, build identity, contrast, download helpers",
   "license": "MIT",
   "files": [
@@ -80,8 +80,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@earcanjos/form-types": "^0.4.0",
-    "@earcanjos/form-media": "^0.4.0"
+    "@earcanjos/form-types": "^0.5.0",
+    "@earcanjos/form-media": "^0.5.0"
   },
   "repository": {
     "type": "git",
