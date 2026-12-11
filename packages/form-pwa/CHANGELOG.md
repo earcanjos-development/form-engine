@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/earcanjos-development/form-engine/compare/form-pwa-v0.3.0...form-pwa-v0.4.0) (2026-12-11)
+
+
+### Chores
+
+* release 0.4.0 ([e66e836](https://github.com/earcanjos-development/form-engine/commit/e66e836665f7e54ba8510ac4a88c105adedd1374))
+
 ## [0.3.0](https://github.com/earcanjos-development/form-engine/compare/form-pwa-v0.2.1...form-pwa-v0.3.0) (2026-12-09)
 
 
