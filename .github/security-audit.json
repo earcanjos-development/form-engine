@@ -4,12 +4,12 @@
     "allow": [
       {
         "package": "skills",
-        "reason": "dev CLI (D2): no fixed release exists (probed 2026-12-10, latest 1.10.1 audits the same); accepted until upstream bumps its tar pin — mattpocock/skills#1579",
+        "reason": "dev CLI (D2): no fixed release exists (probed 2026-12-10, latest 1.10.1 audits the same); accepted until upstream bumps its tar pin — vercel-labs/skills#2947",
         "expires": "2027-03-10"
       },
       {
         "id": "GHSA-25mm-r35j-6hgm",
-        "reason": "tar via the skills dev CLI (D2): same acceptance, covers the tar row — mattpocock/skills#1579",
+        "reason": "tar via the skills dev CLI (D2): same acceptance, covers the tar row — vercel-labs/skills#2947",
         "expires": "2027-03-10"
       }
     ]
