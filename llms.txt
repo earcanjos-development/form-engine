@@ -13,7 +13,7 @@ Published as `@earcanjos/*` on npm. Source: https://github.com/earcanjos-develop
 | @earcanjos/form-geo | Geolocation, static OSM maps, share links, tile cache | capturePosition, formatCoordinates, googleMapsUrl, staticMap, tileUrl, canShare, locationShareText, locationsShareText, canShareFiles |
 | @earcanjos/form-zip | ZIP export/import with hostile-archive validation | buildResponseZip, parseResponseZip, ZIP_ENTRY_*, MAX_ZIP_* |
 | @earcanjos/form-pdf | PDF export (jsPDF) | buildResponsePdf, pdfFilename, computePhotoHeight, answerText, PdfLabels |
-| @earcanjos/form-xlsx | Spreadsheet template patching (vendored SheetJS 0.20.3) | newWorkbook, readWorkbook, cloneTemplateWorkbook, writeWorkbook, downloadWorkbook, setCell, setFormulaCell, invalidateFormulaResults, decodeCell, encodeRange |
+| @earcanjos/form-xlsx | Spreadsheet template patching (hucre) | readWorkbook, cloneTemplateWorkbook, saveWorkbook, setCell, setFormulaCell, invalidateFormulaResults, parseCellRef, cellRef |
 | @earcanjos/form-pwa | Build-side (Node/vite config time, not runtime): brand → web app manifest + vite-plugin-pwa options | Brand, SurveySet, toManifest, toPwaOptions |
 | @earcanjos/forms | Umbrella (re-exports every runtime module; the build-side form-pwa is not in it) | every runtime export above |
 
@@ -30,7 +30,7 @@ Published as `@earcanjos/*` on npm. Source: https://github.com/earcanjos-develop
 ## Heavy deps
 - form-zip → fflate (real dep)
 - form-pdf → jspdf (real dep)
-- form-xlsx → SheetJS 0.20.3, vendored in the package (vendor/xlsx/, never npm; npm xlsx is abandoned at 0.18.5)
+- form-xlsx → hucre (real dep; npm, MIT, zero-dependency; replaced the vendored SheetJS of #31 — npm xlsx remains abandoned at 0.18.5, never install it)
 - form-types → zod
 - form-pwa → vite-plugin-pwa (peer, type-only)
 - others → no heavy deps

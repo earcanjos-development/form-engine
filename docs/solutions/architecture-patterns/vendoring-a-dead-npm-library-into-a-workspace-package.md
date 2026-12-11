@@ -47,11 +47,21 @@ Without the layout explanation, three things go wrong. First, a future "refactor
 ## When to Apply
 
 - Adding any package whose heavy dependency is dead or abandoned on npm and whose official distribution is a tarball or other non-npm channel.
-- Auditing why packages/form-xlsx deviates from the sibling layout (src/ depth, vendor/ tree, no library in dependencies) — the deviation is the design, not drift.
+- Auditing why a vendored package deviates from the sibling layout (src/ depth, vendor/ tree, no library in dependencies) — the deviation is the design, not drift.
 
 Do not apply this pattern to libraries that are alive on npm (form-pdf and form-zip keep normal dependencies, packages/form-pdf/package.json:32 and packages/form-zip/package.json:30); vendoring loses npm's update tracking for no benefit there. The four release-places wiring for any new package — packages/tsconfig.json references, the packages/forms umbrella, llms.txt, release-please-config.json / .release-please-manifest.json / .github/workflows/release-please.yml — is already documented in packages/README.md ("Adding a package") and enforced by test/release-config.test.ts; point readers there rather than repeating it.
 
 ## Examples
+
+**Instance status (2026-12-11):** form-xlsx no longer vendors. Its engine is
+hucre — alive on npm, MIT, zero-dependency, with an `openXlsx`/`saveXlsx`
+preservation path that keeps what SheetJS CE silently dropped (the
+viabilidade template's five images; its 3.1 MB uncompressed writes) —
+declared as a normal dependency; the vendor/ tree, VENDOR.md and the
+fallow ignore entry are gone. The src/ depth stays (still valid in both
+entry modes; nothing requires it any more, so a future normalization may
+flatten it with the siblings). The pattern below remains the replay for
+the next dead-on-npm library; no package in the tree currently needs it.
 
 The one instance in the tree, merged as #31:
 
@@ -65,7 +75,6 @@ The one instance in the tree, merged as #31:
 
 ## Related
 
-- packages/form-xlsx/README.md — the package's own documentation and its vendored-SheetJS section
-- packages/form-xlsx/vendor/xlsx/VENDOR.md — the single-instance vendoring record (tarball URL, both checksums, update steps)
+- packages/form-xlsx/README.md — the package's own documentation (hucre-backed since the de-vendoring)
 - packages/README.md ("Adding a package") — the default flat-shape procedure and the four release places this pattern builds on
 - earcanjos-development/skills, skills/web-pwa/xlsx-export/SKILL.md (cross-repo) — the app-facing usage traps this learning deliberately does not repeat
