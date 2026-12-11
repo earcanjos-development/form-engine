@@ -1,7 +1,6 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
   "ignorePatterns": [
-    ".agents/**",
-    "packages/form-xlsx/vendor/**"
+    ".agents/**"
   ]
 }

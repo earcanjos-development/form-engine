@@ -1,141 +1,151 @@
 import { describe, expect, it } from "vitest";
-import * as XLSX from "../vendor/xlsx/xlsx.mjs";
-import type { WorkBook, WorkSheet } from "./xlsx.js";
+import { writeXlsx } from "hucre/xlsx";
 import {
   cloneTemplateWorkbook,
-  decodeCell,
-  encodeRange,
   invalidateFormulaResults,
-  newWorkbook,
+  parseCellRef,
   readWorkbook,
+  saveWorkbook,
   setCell,
   setFormulaCell,
-  writeWorkbook,
 } from "./xlsx.js";
+import type { Sheet, Workbook } from "./xlsx.js";
 
 // The round trip is the real contract: a template's shape (values,
-// formulas, number formats, merges, column widths) must survive
-// clone -> patch -> write -> read. The fixture template is generated with
-// the vendored library itself, so no binary lands in git.
+// formulas, number formats, merges, column widths, data validation) must
+// survive clone -> patch -> save -> read. The fixture template is
+// authored with hucre itself, so no binary lands in git. Authoring never
+// writes cached formula results, so a stale cached value is seeded
+// through setFormulaCell's recompute hint where a test needs one.
 
-function templateBytes(): Uint8Array {
-  const workbook = XLSX.utils.book_new();
-  const sheet: WorkSheet = {};
-  sheet["A1"] = { t: "s", v: "avaliação" };
-  sheet["B1"] = { t: "n", v: 250000, z: "#,##0.00" };
-  sheet["B2"] = { t: "n", f: "B1*2", v: 500000 };
-  sheet["!cols"] = [{ wch: 18 }];
-  sheet["!merges"] = [{ s: { r: 2, c: 0 }, e: { r: 2, c: 1 } }];
-  // the writer honors !ref; a sheet without it serializes empty (viabilidade
-  // sets ws['!ref'] by hand for the same reason)
-  sheet["!ref"] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 2, c: 1 } });
-  XLSX.utils.book_append_sheet(workbook, sheet, "Planilha");
-  const out = XLSX.write(workbook, { type: "array", bookType: "xlsx" });
-  if (out instanceof Uint8Array) return out;
-  if (out instanceof ArrayBuffer) return new Uint8Array(out);
-  throw new Error("xlsx.write returned an unexpected type");
+async function templateBytes(): Promise<Uint8Array> {
+  return writeXlsx({
+    sheets: [
+      {
+        name: "Planilha",
+        columns: [{ width: 18 }, { width: 10 }],
+        rows: [
+          ["avaliação", { value: 250000, style: { numFmt: "#,##0.00" } }],
+          [null, { formula: "B1*2" }],
+        ],
+        merges: [{ startRow: 2, startCol: 0, endRow: 2, endCol: 1 }],
+        dataValidations: [{ type: "list", values: ["x", "y"], range: "A5:A6" }],
+      },
+    ],
+  });
 }
 
-function sheetOf(workbook: WorkBook, name: string): WorkSheet {
-  const sheet = workbook.Sheets[name];
+function sheetOf(workbook: Workbook, name: string): Sheet {
+  const sheet = workbook.sheets.find((s) => s.name === name);
   if (!sheet) throw new Error(`missing sheet: ${name}`);
   return sheet;
 }
 
-describe("template clone and patch round trip", () => {
-  it("keeps the template's shape while the patch changes only the input cells", () => {
-    const workbook = cloneTemplateWorkbook(templateBytes());
-    const sheet = sheetOf(workbook, "Planilha");
+function cellOf(sheet: Sheet, coord: string) {
+  const { row, col } = parseCellRef(coord);
+  return sheet.cells?.get(`${row},${col}`);
+}
 
-    // the template survived the read
-    expect(sheet["B1"]?.v).toBe(250000);
-    expect(sheet["B2"]?.f).toBe("B1*2");
-    expect(sheet["B1"]?.z).toBe("#,##0.00");
-    expect(sheet["!cols"]).toBeTruthy();
-    expect(sheet["!merges"]).toBeTruthy();
+describe("template clone and patch round trip", () => {
+  it("keeps the template's shape through the preservation open", async () => {
+    const sheet = sheetOf(await cloneTemplateWorkbook(await templateBytes()), "Planilha");
+
+    // the template survived the preservation open (readStyles on)
+    expect(cellOf(sheet, "B1")?.value).toBe(250000);
+    expect(cellOf(sheet, "B1")?.style?.numFmt).toBe("#,##0.00");
+    expect(cellOf(sheet, "B2")?.formula).toBe("B1*2");
+    expect(sheet.merges?.length).toBe(1);
+    expect(sheet.dataValidations?.length).toBe(1);
+    expect(sheet.columns?.[0]?.width).toBe(18);
+  });
+
+  it("patches only the input cells and the shape survives the save", async () => {
+    const workbook = await cloneTemplateWorkbook(await templateBytes());
+    const sheet = sheetOf(workbook, "Planilha");
 
     // patch like an app does: values in, stale cached formulas out
     setCell(sheet, "B1", 312450.5);
     setCell(sheet, "B2", 42);
-    expect(sheet["B1"]?.v).toBe(312450.5);
-    expect(sheet["B1"]?.t).toBe("n");
-    expect(sheet["B1"]?.z).toBe("#,##0.00");
-    expect(sheet["B2"]?.f).toBeUndefined();
-    expect(sheet["B2"]?.v).toBe(42);
+    expect(cellOf(sheet, "B1")?.value).toBe(312450.5);
+    expect(cellOf(sheet, "B1")?.type).toBe("number");
+    expect(cellOf(sheet, "B1")?.style?.numFmt).toBe("#,##0.00");
+    expect(cellOf(sheet, "B2")?.formula).toBeUndefined();
+    expect(cellOf(sheet, "B2")?.value).toBe(42);
 
-    // write and read back through the same core; style-class metadata
-    // (!cols, !merges) only repopulates on a cellStyles read, which is how
-    // a template-carrying file is re-opened
-    const round = readWorkbook(writeWorkbook(workbook), { cellStyles: true });
+    // save through the preservation write and read back
+    const round = await readWorkbook(await saveWorkbook(workbook), { readStyles: true });
     const roundSheet = sheetOf(round, "Planilha");
-    expect(roundSheet["B1"]?.v).toBe(312450.5);
-    expect(roundSheet["B2"]?.v).toBe(42);
-    expect(roundSheet["B2"]?.f).toBeUndefined();
-    expect(roundSheet["A1"]?.v).toBe("avaliação");
-    expect(roundSheet["!cols"]).toBeTruthy();
-    expect(roundSheet["!merges"]).toBeTruthy();
+    expect(cellOf(roundSheet, "B1")?.value).toBe(312450.5);
+    expect(cellOf(roundSheet, "B1")?.style?.numFmt).toBe("#,##0.00");
+    expect(roundSheet.rows[1]?.[1]).toBe(42);
+    expect(cellOf(roundSheet, "B2")?.formula).toBeUndefined();
+    expect(roundSheet.rows[0]?.[0]).toBe("avaliação");
+    expect(roundSheet.merges?.length).toBe(1);
+    expect(roundSheet.dataValidations?.length).toBe(1);
+    expect(roundSheet.columns?.[0]?.width).toBe(18);
   });
 
-  it("setCell infers the type and keeps the cell's other properties", () => {
-    const sheet: WorkSheet = {};
-    sheet["A1"] = { t: "n", v: 1, z: "#,##0" };
+  it("setCell lands on a cell with no detail entry and infers the type", async () => {
+    const workbook = await cloneTemplateWorkbook(await templateBytes());
+    const sheet = sheetOf(workbook, "Planilha");
+    expect(cellOf(sheet, "A1")).toBeUndefined(); // plain cells carry no entry
+
     setCell(sheet, "A1", "substituído");
-    expect(sheet["A1"]?.t).toBe("s");
-    expect(sheet["A1"]?.v).toBe("substituído");
-    expect(sheet["A1"]?.z).toBe("#,##0");
-    setCell(sheet, "B1", true);
-    expect(sheet["B1"]?.t).toBe("b");
-    expect(sheet["B1"]?.v).toBe(true);
+    expect(cellOf(sheet, "A1")?.value).toBe("substituído");
+    expect(cellOf(sheet, "A1")?.type).toBe("string");
+    expect(sheet.rows[0]?.[0]).toBe("substituído");
+    setCell(sheet, "C1", true);
+    expect(cellOf(sheet, "C1")?.type).toBe("boolean");
+    expect(cellOf(sheet, "C1")?.value).toBe(true);
+
+    // and it survives the save like any patched cell
+    const roundSheet = sheetOf(await readWorkbook(await saveWorkbook(workbook)), "Planilha");
+    expect(roundSheet.rows[0]?.[0]).toBe("substituído");
+    expect(roundSheet.rows[0]?.[2]).toBe(true);
   });
 
-  it("setFormulaCell strips the leading equals and keeps the recompute hint", () => {
-    const sheet: WorkSheet = {};
-    setFormulaCell(sheet, "A1", "=SUM(B1:B2)", 3);
-    expect(sheet["A1"]?.f).toBe("SUM(B1:B2)");
-    expect(sheet["A1"]?.v).toBe(3);
-    expect(sheet["A1"]?.t).toBe("n");
-    setFormulaCell(sheet, "A2", "B1*2");
-    expect(sheet["A2"]?.f).toBe("B1*2");
-    expect(sheet["A2"]?.v).toBeUndefined();
+  it("setFormulaCell strips the leading equals and keeps the recompute hint", async () => {
+    const workbook = await cloneTemplateWorkbook(await templateBytes());
+    const sheet = sheetOf(workbook, "Planilha");
+    setFormulaCell(sheet, "C1", "=SUM(B1:B2)", 3);
+    expect(cellOf(sheet, "C1")?.formula).toBe("SUM(B1:B2)");
+    expect(cellOf(sheet, "C1")?.value).toBe(3);
+    expect(cellOf(sheet, "C1")?.formulaResult).toBe(3);
+    setFormulaCell(sheet, "C2", "B1*2");
+    expect(cellOf(sheet, "C2")?.formula).toBe("B1*2");
+    expect(cellOf(sheet, "C2")?.value).toBeNull();
+
+    // a formula written over a styled cell keeps the template's format
+    setFormulaCell(sheet, "B1", "=B1*2", 500000);
+    expect(cellOf(sheet, "B1")?.style?.numFmt).toBe("#,##0.00");
   });
 });
 
 describe("invalidateFormulaResults", () => {
-  it("drops cached formula values, keeps formulas and plain cells", () => {
-    const workbook = cloneTemplateWorkbook(templateBytes());
+  it("drops cached formula results, keeps formulas and plain cells", async () => {
+    const workbook = await cloneTemplateWorkbook(await templateBytes());
     const sheet = sheetOf(workbook, "Planilha");
-    expect(sheet["B2"]?.v).toBe(500000);
+    setFormulaCell(sheet, "B2", "=B1*2", 500000); // a stale cached result
+    expect(cellOf(sheet, "B2")?.value).toBe(500000);
+
     invalidateFormulaResults(workbook);
-    expect(sheet["B2"]?.v).toBeUndefined();
-    expect(sheet["B2"]?.f).toBe("B1*2");
-    expect(sheet["B1"]?.v).toBe(250000);
-    expect(sheet["!cols"]).toBeTruthy();
+    expect(cellOf(sheet, "B2")?.value).toBeNull();
+    expect(cellOf(sheet, "B2")?.formulaResult).toBeNull();
+    expect(cellOf(sheet, "B2")?.formula).toBe("B1*2");
+    expect(cellOf(sheet, "B1")?.value).toBe(250000); // plain cells untouched
+
+    // through the save: the formula survives without its cached result,
+    // which makes the workbook carry fullCalcOnLoad — Excel recomputes
+    // on open instead of showing stale numbers
+    const roundSheet = sheetOf(await readWorkbook(await saveWorkbook(workbook)), "Planilha");
+    expect(cellOf(roundSheet, "B2")?.formula).toBe("B1*2");
+    expect(cellOf(roundSheet, "B2")?.value).toBeNull();
+    expect(cellOf(roundSheet, "B2")?.formulaResult).toBeNull();
   });
 });
 
-describe("coordinate and workbook helpers", () => {
-  it("decodeCell and encodeRange round trip", () => {
-    expect(decodeCell("C7")).toEqual({ c: 2, r: 6 });
-    expect(encodeRange({ s: { r: 0, c: 0 }, e: { r: 6, c: 2 } })).toBe("A1:C7");
-  });
-
-  it("newWorkbook starts empty", () => {
-    const workbook = newWorkbook();
-    expect(workbook.SheetNames).toEqual([]);
-    expect(workbook.Sheets).toEqual({});
-  });
-
-  it("writeWorkbook returns bytes that read back", () => {
-    const workbook = newWorkbook();
-    const sheet: WorkSheet = {};
-    setCell(sheet, "A1", "campo");
-    sheet["!ref"] = encodeRange({ s: { c: 0, r: 0 }, e: { c: 0, r: 0 } });
-    workbook.Sheets["Dados"] = sheet;
-    workbook.SheetNames.push("Dados");
-    const bytes = writeWorkbook(workbook);
-    expect(bytes).toBeInstanceOf(Uint8Array);
-    expect(bytes.length).toBeGreaterThan(0);
-    const round = readWorkbook(bytes);
-    expect(sheetOf(round, "Dados")["A1"]?.v).toBe("campo");
+describe("coordinate helpers", () => {
+  it("parseCellRef is 0-based and the re-export reaches the app", () => {
+    expect(parseCellRef("C7")).toEqual({ row: 6, col: 2 });
   });
 });

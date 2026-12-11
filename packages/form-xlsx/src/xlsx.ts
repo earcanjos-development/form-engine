@@ -1,122 +1,131 @@
-import * as XLSX from "../vendor/xlsx/xlsx.mjs";
-import type {
-  CellAddress,
-  CellObject,
-  ParsingOptions,
-  Range,
-  WorkBook,
-  WorkSheet,
-  WritingOptions,
-} from "../vendor/xlsx/xlsx.mjs";
+import { openXlsx, parseCellRef, readXlsx, saveXlsx } from "hucre/xlsx";
+import type { Cell, ReadOptions, RoundtripWorkbook, Sheet, Workbook } from "hucre/xlsx";
 
+export { cellRef, parseCellRef } from "hucre/xlsx";
 export type {
-  CellAddress,
-  CellObject,
-  ParsingOptions,
-  Range,
-  WorkBook,
-  WorkSheet,
-  WritingOptions,
-} from "../vendor/xlsx/xlsx.mjs";
+  Cell,
+  CellStyle,
+  ReadOptions,
+  RoundtripWorkbook,
+  Sheet,
+  Workbook,
+} from "hucre/xlsx";
 
-// Spreadsheet template patching over the vendored SheetJS bundle
-// (vendor/xlsx/VENDOR.md records the tarball and its checksums). This
-// module is the thin, typed core every FORM app needs around it: clone a
-// styled template, patch input cells, drop stale cached formula results,
-// write the result back out. DOM glue (fetching the template file, wiring
-// buttons, reporting errors) stays in the app.
+// Spreadsheet template patching over the hucre engine (npm `hucre`, MIT,
+// zero dependencies, TypeScript-native). This module is the thin, typed
+// core every FORM app needs around it: clone a styled template through
+// hucre's preservation path, patch input cells, drop stale cached
+// formula results, save the result back out. DOM glue (fetching the
+// template file, triggering the download, reporting errors) stays in the
+// app; @earcanjos/form-core's downloadBlob hands the saved bytes to the
+// browser.
 
-/** A cell value; setCell infers the worksheet type from it. */
+/** A cell value; setCell infers the cell type from it. */
 export type CellValue = number | string | boolean;
 
-function cellType(value: CellValue | undefined | null): "n" | "s" | "b" {
-  if (typeof value === "number") return "n";
-  if (typeof value === "boolean") return "b";
-  return "s";
-}
-
-/** An empty workbook (XLSX.utils.book_new). */
-export function newWorkbook(): WorkBook {
-  return XLSX.utils.book_new();
+function cellTypeOf(value: CellValue): Cell["type"] {
+  if (typeof value === "number") return "number";
+  if (typeof value === "boolean") return "boolean";
+  return "string";
 }
 
 /**
- * Parses workbook bytes (XLSX.read, type "array"). Options pass through,
- * so a plain read (no cellStyles) and every other parsing mode stay
- * available to the app.
+ * The cells-map entry for a coordinate, created when the cell had none
+ * (an unstyled cell reads back with no entry), so the preservation save
+ * writes every patched cell from the same place.
  */
-export function readWorkbook(data: ArrayBuffer | Uint8Array, options: ParsingOptions = {}): WorkBook {
-  return XLSX.read(data, { type: "array", ...options });
+function entryFor(sheet: Sheet, coord: string): { row: number; col: number; cell: Cell } {
+  const { row, col } = parseCellRef(coord);
+  const key = `${row},${col}`;
+  const existing = sheet.cells?.get(key);
+  const cell: Cell = existing ?? { value: null, type: "empty" };
+  if (sheet.cells) sheet.cells.set(key, cell);
+  else sheet.cells = new Map([[key, cell]]);
+  return { row, col, cell };
+}
+
+/** The dense value grid kept in step with a patched entry. */
+function gridRow(sheet: Sheet, row: number) {
+  return sheet.rows[row] ?? (sheet.rows[row] = []);
 }
 
 /**
- * The template-clone helper: parses a workbook template with cellStyles
- * on, so the template's number formats, merged cells, column widths and
- * the rest of its shape survive the patch-and-write round trip. The
- * returned workbook is the clone the app patches.
+ * Parses workbook bytes through the authoring read (hucre readXlsx):
+ * values, formulas and merges as plain data, no preservation state.
+ * Options pass through, so every read mode (readStyles, dates, sheet
+ * filtering, input caps) stays available to the app.
  */
-export function cloneTemplateWorkbook(data: ArrayBuffer | Uint8Array): WorkBook {
-  return XLSX.read(data, { type: "array", cellStyles: true });
-}
-
-/** Serializes a workbook to xlsx bytes (XLSX.write, type "array"). */
-export function writeWorkbook(workbook: WorkBook, options: WritingOptions = {}): Uint8Array {
-  const data = XLSX.write(workbook, { ...options, type: "array" });
-  if (data instanceof Uint8Array) return data;
-  if (data instanceof ArrayBuffer) return new Uint8Array(data);
-  throw new Error("xlsx.write returned an unexpected type");
+export function readWorkbook(
+  data: ArrayBuffer | Uint8Array,
+  options: ReadOptions = {},
+): Promise<Workbook> {
+  return readXlsx(data, options);
 }
 
 /**
- * Hands the workbook to the browser's download machinery
- * (XLSX.writeFile). The DOM glue around it (progress, errors) stays in
- * the app.
+ * The template-clone helper: opens the workbook through hucre's
+ * preservation path (openXlsx) with `readStyles: true`, because the save
+ * re-serializes the sheets the clone patches, and a cell's format
+ * survives that only when it was read. Everything the model covers —
+ * number formats, merged cells, column widths, data validation, images,
+ * the rest of the template's shape — round trips; parts hucre does not
+ * model at all are copied byte-for-byte on save. The returned workbook
+ * is the clone the app patches and hands to saveWorkbook.
  */
-export function downloadWorkbook(workbook: WorkBook, filename: string): void {
-  XLSX.writeFile(workbook, filename);
-}
-
-/** Decodes a cell coordinate such as "C7" to its {c, r} address. */
-export function decodeCell(coord: string): CellAddress {
-  return XLSX.utils.decode_cell(coord);
-}
-
-/** Encodes a {s, e} range to its "A1:C7" form. */
-export function encodeRange(range: Range): string {
-  return XLSX.utils.encode_range(range);
+export function cloneTemplateWorkbook(
+  data: ArrayBuffer | Uint8Array,
+): Promise<RoundtripWorkbook> {
+  return openXlsx(data, { readStyles: true });
 }
 
 /**
- * Writes a value into a worksheet cell, keeping the cell's other
- * properties (number format, style, ...) and dropping any stale cached
- * formula: the value replaces whatever the cell held.
+ * Serializes a patched template clone back to xlsx bytes (hucre saveXlsx).
+ * Formula cells without cached results make the file carry
+ * `<calcPr fullCalcOnLoad="1"/>`: Excel recomputes on open instead of
+ * showing cached numbers.
  */
-export function setCell(worksheet: WorkSheet, coord: string, value: CellValue): void {
-  const previous: CellObject = worksheet[coord] ?? {};
-  const cell: CellObject = { ...previous, t: cellType(value), v: value };
-  delete cell.f;
-  worksheet[coord] = cell;
+export function saveWorkbook(workbook: RoundtripWorkbook): Promise<Uint8Array> {
+  return saveXlsx(workbook);
+}
+
+/**
+ * Writes a value into a sheet cell, keeping the cell's format and
+ * dropping any stale cached formula: the value replaces whatever the
+ * cell held.
+ */
+export function setCell(sheet: Sheet, coord: string, value: CellValue): void {
+  const { row, col, cell } = entryFor(sheet, coord);
+  cell.value = value;
+  cell.type = cellTypeOf(value);
+  delete cell.formula;
+  delete cell.formulaResult;
+  gridRow(sheet, row)[col] = value;
 }
 
 /**
  * Writes a formula cell; the formula's leading "=" is optional. The
  * value, when given, is the recompute hint Excel shows before it
- * recalculates.
+ * recalculates; without one the saved file carries the formula with no
+ * cached result and the workbook asks Excel to recalculate on open. The
+ * cell's format (when the clone read it) survives.
  */
 export function setFormulaCell(
-  worksheet: WorkSheet,
+  sheet: Sheet,
   coord: string,
   formula: string,
   value?: CellValue,
 ): void {
-  const previous: CellObject = worksheet[coord] ?? {};
-  const cell: CellObject = {
-    ...previous,
-    t: cellType(value),
-    f: formula.startsWith("=") ? formula.slice(1) : formula,
-  };
-  if (value !== undefined && value !== null) cell.v = value;
-  worksheet[coord] = cell;
+  const { row, col, cell } = entryFor(sheet, coord);
+  cell.formula = formula.startsWith("=") ? formula.slice(1) : formula;
+  cell.type = "formula";
+  if (value !== undefined && value !== null) {
+    cell.value = value;
+    cell.formulaResult = value;
+  } else {
+    cell.value = null;
+    cell.formulaResult = null;
+  }
+  gridRow(sheet, row)[col] = value ?? null;
 }
 
 /**
@@ -124,14 +133,13 @@ export function setFormulaCell(
  * Excel recomputes on open instead of showing the template's stale
  * values. Plain cells and the formulas themselves are untouched.
  */
-export function invalidateFormulaResults(workbook: WorkBook): void {
-  for (const name of workbook.SheetNames) {
-    const worksheet = workbook.Sheets[name];
-    if (!worksheet) continue;
-    for (const coord of Object.keys(worksheet)) {
-      if (coord.startsWith("!")) continue;
-      const cell: CellObject | undefined = worksheet[coord];
-      if (cell && cell.f) delete cell.v;
+export function invalidateFormulaResults(workbook: Workbook): void {
+  for (const sheet of workbook.sheets) {
+    for (const cell of sheet.cells?.values() ?? []) {
+      if (cell.formula) {
+        cell.value = null;
+        cell.formulaResult = null;
+      }
     }
   }
 }
