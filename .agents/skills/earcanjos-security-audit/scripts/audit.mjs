@@ -18,7 +18,12 @@
 //
 // Config: .github/security-audit.json, key "audit" (the skill's SKILL.md):
 //   { "audit": { "minSeverity": "high", "allow": [
-//       { "id": "GHSA-...", "reason": "...", "expires": "2027-06-01" } ] } }
+//       { "id": "GHSA-...", "reason": "...", "expires": "2027-06-01" },
+//       { "package": "skills", "reason": "...", "expires": "2027-06-01" } ] } }
+// An entry matches by advisory id or by package name. The package form
+// covers the rows npm reports with no advisory of their own (the
+// reach-through rows that print "-" in the Advisory column), which no id
+// can match.
 // Every key is optional; with no file the threshold is "high" and nothing
 // is allowlisted. GITHUB_STEP_SUMMARY, when set, gets the same table.
 import { spawnSync } from "node:child_process";
@@ -85,16 +90,18 @@ export function vulnerabilities(report) {
 }
 
 // A finding is a vulnerability at or above the threshold. It passes only
-// when an allowlist entry covers it, carries a reason, and has not
-// expired. Anything else fails the gate.
+// when an allowlist entry covers it — by advisory id or by package name —
+// carries a reason, and has not expired. Anything else fails the gate.
 export function evaluate(vulns, { minSeverity = "high", allow = [], today = new Date() } = {}) {
   const threshold = SEVERITY_ORDER[minSeverity];
   const findings = [];
   for (const v of vulns) {
     if (SEVERITY_ORDER[v.severity] < threshold) continue;
-    const entry = (allow ?? []).find((a) => a?.id && v.ids.includes(a.id));
+    const entry = (allow ?? []).find(
+      (a) => (a?.id && v.ids.includes(a.id)) || (a?.package && a.package === v.name),
+    );
     if (!entry) findings.push({ ...v, status: "fail" });
-    else if (!entry.reason) findings.push({ ...v, status: "fail", note: `allow ${entry.id} has no reason` });
+    else if (!entry.reason) findings.push({ ...v, status: "fail", note: `allow ${entry.id ?? entry.package} has no reason` });
     else if (entry.expires && new Date(entry.expires) < today) findings.push({ ...v, status: "expired", expires: entry.expires });
     else findings.push({ ...v, status: "allowed", reason: entry.reason });
   }

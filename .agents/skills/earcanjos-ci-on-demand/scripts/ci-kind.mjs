@@ -207,7 +207,11 @@ export function hasCiLine(text) {
 
 const PR_CREATE = /\bgh\s+pr\s+create\b|\bgh\s+api\s+\S*\/pulls\b[^|;&]*-X\s+POST/;
 
-const TITLE_ARG = /(?:--title|-t|-f\s+"?title=)\s*=?\s*("([^"]*)"|'([^']*)'|(\S+))/;
+// The flag must stand alone as a token: a leading boundary (^ or whitespace)
+// stops `-t` from matching inside words ("dev-tree" once captured "ree" as a
+// title from a heredoc and blocked a gh pr create).
+const TITLE_ARG =
+  /(?:^|\s)(?:--title(?:=|\s)|-t(?:\s|=)|-f\s+"?title=)\s*=?\s*("([^"]*)"|'([^']*)'|(\S+))/;
 
 export function commandTitle(command) {
   const m = TITLE_ARG.exec(command);

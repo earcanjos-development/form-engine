@@ -79,7 +79,7 @@ same line.
 `node_modules` for every agent that reads those files. opencode reads
 `.mcp.json` through oh-my-openagent's Claude compatibility.
 
-Fallow 3.51.0 and 3.52.0 expose a `symbol_impact` tool whose input schema
+Fallow 3.51.0 to 3.53.0 expose a `symbol_impact` tool whose input schema
 has a top-level `oneOf`. Claude accepts it. OpenAI-style providers reject
 the whole request, so every opencode turn fails with:
 
