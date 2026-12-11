@@ -79,6 +79,12 @@ test("titles: Conventional Commits with the repo's types", () => {
   assert.equal(commandTitle('gh pr create --title "feat: a b" --body x'), "feat: a b");
   assert.equal(commandTitle("gh api repos/o/r/pulls -X POST -f title='fix: c' -F body=@f"), "fix: c");
   assert.equal(commandTitle("gh pr create --fill"), null);
+  assert.equal(commandTitle('gh pr create -t "fix: w" --body x'), "fix: w");
+  // Regression (rollout-14): "-t" inside a word is not a flag. A heredoc
+  // listing "dev-tree" once captured "ree" as the title and blocked the PR.
+  assert.equal(commandTitle("gh pr create --body-file /tmp/pr.md && git -C repo worktree remove dev-tree"), null);
+  assert.equal(commandTitle('gh pr create --body "x && git worktree remove sub-tree-path"'), null);
+  assert.equal(commandTitle("gh pr create --title=fix:equals-form --body x"), "fix:equals-form");
 });
 
 test("config: overrides per kind, custom paths, bad values fail loudly", () => {

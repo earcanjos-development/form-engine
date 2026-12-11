@@ -34,9 +34,13 @@ Every key is optional:
 - `audit.minSeverity`: `low`, `moderate`, `high` (the default) or
   `critical`.
 - `audit.allow`: `[{ "id": "GHSA-...", "reason": "why this is accepted",
-  "expires": "2027-06-01" }]`. An entry without a reason never covers; an
-  expired entry stops covering. The id is the advisory's GHSA id or npm's
-  numeric id; the check prints them.
+  "expires": "2027-06-01" }]` or, for a whole package, `[{ "package":
+  "skills", "reason": "...", "expires": "2027-06-01" }]`. An entry without
+  a reason never covers; an expired entry stops covering. The id is the
+  advisory's GHSA id or npm's numeric id; the check prints them. The
+  package form is the only one that can cover a reach-through row — the
+  findings npm lists for a package with no advisory of its own, printing
+  "-" in the Advisory column: no id exists for those, so name the package.
 - `sca.failOn`: `critical` (the default), `high`, `medium` or `low` -
   Safeguard's scale, not npm's.
 - `sca.version`: the CLI release to pin; empty takes the latest and the

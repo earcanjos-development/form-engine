@@ -112,3 +112,66 @@ test("table: one row per finding with its status", () => {
   assert.match(out, /\| Status \| Severity \| Package \| Advisory \| Fix \|/);
   assert.equal(out.split("\n").length, 4); // header, rule, two critical rows
 });
+
+// npm reports reach-through rows with a package name in via and no
+// advisory object, so their ids are empty and no id entry can ever cover
+// them (the real-world case: the "skills" CLI row for its tar chain).
+const REACH_REPORT = {
+  vulnerabilities: {
+    skills: {
+      name: "skills",
+      severity: "high",
+      via: ["tar"],
+      fixAvailable: { name: "skills", version: "1.8.0", isSemVerMajor: true },
+    },
+    tar: {
+      name: "tar",
+      severity: "high",
+      via: [{ name: "tar", url: "https://github.com/advisories/GHSA-tar-1", severity: "high" }],
+      fixAvailable: { name: "skills", version: "1.8.0", isSemVerMajor: true },
+    },
+  },
+};
+
+test("evaluate: a package entry covers a reach-through row no id can match", () => {
+  const vulns = vulnerabilities(REACH_REPORT);
+  assert.deepEqual(vulns.find((v) => v.name === "skills").ids, []);
+  const today = new Date("2026-12-10T00:00:00Z");
+
+  const idOnly = evaluate(vulns, {
+    minSeverity: "high",
+    allow: [{ id: "GHSA-tar-1", reason: "accepted", expires: "2027-06-01" }],
+    today,
+  });
+  assert.equal(idOnly.findings.find((f) => f.name === "tar").status, "allowed");
+  assert.equal(idOnly.findings.find((f) => f.name === "skills").status, "fail");
+
+  const byPackage = evaluate(vulns, {
+    minSeverity: "high",
+    allow: [{ package: "skills", reason: "dev CLI, no fix upstream", expires: "2027-03-10" }],
+    today,
+  });
+  assert.equal(byPackage.findings.find((f) => f.name === "skills").status, "allowed");
+  assert.equal(byPackage.findings.find((f) => f.name === "tar").status, "fail");
+
+  const both = evaluate(vulns, {
+    minSeverity: "high",
+    allow: [
+      { package: "skills", reason: "dev CLI, no fix upstream", expires: "2027-03-10" },
+      { id: "GHSA-tar-1", reason: "tar via the same accepted CLI", expires: "2027-03-10" },
+    ],
+    today,
+  });
+  assert.equal(both.ok, true);
+
+  const noReason = evaluate(vulns, { minSeverity: "high", allow: [{ package: "skills" }], today });
+  assert.equal(noReason.findings.find((f) => f.name === "skills").status, "fail");
+  assert.match(noReason.findings.find((f) => f.name === "skills").note, /has no reason/);
+
+  const expired = evaluate(vulns, {
+    minSeverity: "high",
+    allow: [{ package: "skills", reason: "waiting on upstream", expires: "2026-01-01" }],
+    today,
+  });
+  assert.equal(expired.findings.find((f) => f.name === "skills").status, "expired");
+});
