@@ -74,6 +74,13 @@ natural caller:
     secrets: inherit
 ```
 
+The repo that ships this skill (earcanjos-development/skills) self-hosts:
+`apply` writes its workflow with `SCRIPTS:
+skills/engineering/security-audit/scripts` instead of the `.agents/skills`
+path, and `check` accepts exactly that variant. No repo can mix the two:
+a consumer workflow in the source repo, or the self-hosted one in a
+consumer repo, is drift.
+
 The `sca` job needs the `SAFEGUARD_API_KEY` repo secret: Safeguard
 Settings > Developer, scopes `scans:trigger` and `scans:read`, lockable
 to one project. Without it the job fails with that same instruction.

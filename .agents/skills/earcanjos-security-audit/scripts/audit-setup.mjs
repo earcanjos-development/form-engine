@@ -24,13 +24,27 @@ export const CONFIG_PATH = ".github/security-audit.json";
 const templateDir = fileURLToPath(new URL("../templates", import.meta.url));
 const workflowTemplate = () => readFileSync(join(templateDir, "workflows/security.yml"), "utf8");
 const configTemplate = () => readFileSync(join(templateDir, "security-audit.json"), "utf8");
+// The repo that ships this skill (earcanjos-development/skills) self-hosts it:
+// its workflow runs the scripts from its own tree instead of an install.
+const INSTALLED_SCRIPTS = "SCRIPTS: .agents/skills/earcanjos-security-audit/scripts";
+const SELF_HOSTED_SCRIPTS = "SCRIPTS: skills/engineering/security-audit/scripts";
+const selfHostedTemplate = () => workflowTemplate().replace(INSTALLED_SCRIPTS, SELF_HOSTED_SCRIPTS);
+const isSelfHosted = (dir) => existsSync(join(dir, "skills/engineering/security-audit/scripts/audit.mjs"));
+// Mode-exclusive: a repo accepts exactly one variant - the scripts' source
+// path when it ships the skill, the install path when it consumes it.
+const workflowMatches = (dir, content) =>
+  isSelfHosted(dir) ? content === selfHostedTemplate() : content === workflowTemplate();
 
 export function plan(dir) {
   const rows = [];
   const workflow = join(dir, WORKFLOW_PATH);
   rows.push({
     path: WORKFLOW_PATH,
-    state: !existsSync(workflow) ? "write" : readFileSync(workflow, "utf8") === workflowTemplate() ? "keep" : "drift",
+    state: !existsSync(workflow)
+      ? "write"
+      : workflowMatches(dir, readFileSync(workflow, "utf8"))
+        ? "keep"
+        : "drift",
   });
   const config = join(dir, CONFIG_PATH);
   rows.push({ path: CONFIG_PATH, state: existsSync(config) ? "keep" : "write" });
@@ -47,7 +61,10 @@ export function applyFiles(dir) {
     }
     const target = join(dir, row.path);
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, row.path === WORKFLOW_PATH ? workflowTemplate() : configTemplate());
+    writeFileSync(
+      target,
+      row.path === WORKFLOW_PATH ? (isSelfHosted(dir) ? selfHostedTemplate() : workflowTemplate()) : configTemplate(),
+    );
     done.push(`${row.path}: written`);
   }
   return done;
@@ -57,7 +74,10 @@ export function checkFiles(dir) {
   const problems = plan(dir)
     .filter((row) => row.state !== "keep")
     .map((row) => (row.state === "write" ? `${row.path}: missing (run audit-setup.mjs apply)` : `${row.path}: drifted from the template (a hand edit; delete it and re-run apply)`));
-  if (!existsSync(join(dir, ".agents/skills/earcanjos-security-audit/scripts/audit.mjs"))) {
+  if (
+    !existsSync(join(dir, ".agents/skills/earcanjos-security-audit/scripts/audit.mjs")) &&
+    !isSelfHosted(dir)
+  ) {
     problems.push("the skill is not installed: npm run skills:add -- earcanjos-development/skills --skill security-audit --rename earcanjos-security-audit -y");
   }
   return problems;
