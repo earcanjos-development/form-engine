@@ -63,3 +63,38 @@ test("check: the skill must be installed, or it says how", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("self-hosting: the repo that ships the skill wires and checks its own workflow", () => {
+  const { dir, workflow } = repo();
+  try {
+    // the skills repo has the skill's source, not an install of itself
+    mkdirSync(join(dir, "skills/engineering/security-audit/scripts"), { recursive: true });
+    writeFileSync(join(dir, "skills/engineering/security-audit/scripts/audit.mjs"), "// source\n");
+
+    applyFiles(dir);
+    assert.match(readFileSync(workflow, "utf8"), /SCRIPTS: skills\/engineering\/security-audit\/scripts/);
+    assert.deepEqual(checkFiles(dir), []);
+    assert.deepEqual(plan(dir).map((row) => row.state), ["keep", "keep"]);
+
+    writeFileSync(workflow, "name: HandEdited\n");
+    assert.match(checkFiles(dir).join("\n"), /drifted/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("self-hosting: a consumer workflow (the .agents path) is drift in a self-hosted repo", () => {
+  const { dir, workflow } = repo();
+  try {
+    withSkillInstalled(dir);
+    applyFiles(dir); // consumer repo: writes the .agents path
+    assert.match(readFileSync(workflow, "utf8"), new RegExp("SCRIPTS: \\.agents"));
+
+    // the same file is now wrong once the repo ships the skill itself
+    mkdirSync(join(dir, "skills/engineering/security-audit/scripts"), { recursive: true });
+    writeFileSync(join(dir, "skills/engineering/security-audit/scripts/audit.mjs"), "// source\n");
+    assert.match(checkFiles(dir).join("\n"), /drifted/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
