@@ -92,4 +92,5 @@ Ask before merging the release PR (see `AGENTS.md`).
 | `@earcanjos/form-geo` | `form-types` | geolocation capture, static OSM map maths, share links, offline tile cache |
 | `@earcanjos/form-zip` | `form-types`, `form-media`, `fflate` | survey ZIP export and import with hostile-archive validation |
 | `@earcanjos/form-pdf` | `form-types`, `form-core`, `form-media`, `form-geo`, `jspdf` | survey PDF export: answers, photos, changelog |
+| `@earcanjos/form-xlsx` | vendored SheetJS (`vendor/xlsx/`, no npm dep) | spreadsheet template cloning and cell patching with the template's shape intact |
 | `@earcanjos/forms` | every package above | umbrella that re-exports everything |

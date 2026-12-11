@@ -23,6 +23,9 @@
       "path": "./form-pdf"
     },
     {
+      "path": "./form-xlsx"
+    },
+    {
       "path": "./form-pwa"
     }
   ]
