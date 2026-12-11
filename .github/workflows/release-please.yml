@@ -134,7 +134,7 @@ jobs:
           PATHS: ${{ needs.release-please.outputs.paths_released }}
         run: |
           failed=0
-          for dir in form-types form-pwa form-media form-geo form-core form-zip form-pdf forms; do
+          for dir in form-types form-pwa form-media form-geo form-core form-zip form-pdf form-xlsx forms; do
             path="packages/$dir"
             echo "$PATHS" | grep -q "\"$path\"" || continue
             name="$(node -p "require('./$path/package.json').name")"

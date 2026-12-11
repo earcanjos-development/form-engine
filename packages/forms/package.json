@@ -30,7 +30,8 @@
     "@earcanjos/form-media": "^0.4.0",
     "@earcanjos/form-geo": "^0.4.0",
     "@earcanjos/form-zip": "^0.4.0",
-    "@earcanjos/form-pdf": "^0.4.0"
+    "@earcanjos/form-pdf": "^0.4.0",
+    "@earcanjos/form-xlsx": "^0.4.0"
   },
   "repository": {
     "type": "git",

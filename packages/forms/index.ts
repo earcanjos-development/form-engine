@@ -19,3 +19,4 @@ export * from "@earcanjos/form-geo/geo";
 export * from "@earcanjos/form-geo/tile-cache";
 export * from "@earcanjos/form-zip";
 export * from "@earcanjos/form-pdf";
+export * from "@earcanjos/form-xlsx";
