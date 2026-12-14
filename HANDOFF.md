@@ -1,7 +1,8 @@
 # HANDOFF — form-engine start here
 
-**Last verified:** 2026-12-09 · `npm run ci` green — typecheck 0 · build 0 · **400 tests** ·
-fallow audit 0 findings · all eight `@earcanjos/*` packages published at **0.3.0**.
+**Last verified:** 2026-12-14 · `npm run ci` green — typecheck 0 · build 0 · **414 tests**
+in 26 test files · fallow audit 0 findings · 3,845 source lines / 4,781 test lines · all
+nine `@earcanjos/*` packages published at **0.5.0**.
 
 ## What this is
 
@@ -24,6 +25,12 @@ This file is the state — read it before `AGENTS.md` when resuming.
   The owner replaced the config (with `npm publish` allowed), the failed publish job was
   re-run, and the family is fully at 0.3.0. The workflow-side lesson lives at
   `docs/solutions/workflow-issues/npm-trusted-publisher-activation.md`.
+- **2026-12-14 trust verification (XR-001)** — `npm trust list @earcanjos/form-xlsx`, run
+  2026-12-14 by the operator's session: GitHub trusted publishing (file `release-please.yml`,
+  repository `earcanjos-development/form-engine`, environment `npm`), permissions
+  **`publish, stage publish`** — allow-publish, not stage-only. The command exposes no creation
+  date. This unblocks FE-002 (the trusted provenance patch for the one package still without
+  attestations).
 
 ## What is open
 

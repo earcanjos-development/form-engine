@@ -109,9 +109,13 @@ jobs:
 
   publish:
     needs: [release-please, checks]
+    # Fail closed: the job that writes to npm runs only when the gates ran and
+    # passed. A skipped checks job counts as red here on purpose; the release
+    # classifier (.github/ci-on-demand.json) keeps release checks `always`, so
+    # a skip means the wiring is wrong, not that this release is docs-only.
     if: >-
       !cancelled() && needs.release-please.outputs.releases_created == 'true'
-      && (needs.checks.result == 'success' || needs.checks.result == 'skipped')
+      && needs.checks.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -141,6 +145,10 @@ jobs:
             version="$(node -p "require('./$path/package.json').version")"
             # Trusted publishing cannot create a package: the first publish of a
             # new one is done once by hand, then trust is set from the skills repo.
+            # That config stays unvalidated until a publish goes through this
+            # workflow, and npm expires it within 2 days if none does: the hand
+            # publish plus the trust setup plus a real release must all fit in
+            # that window (docs/solutions/workflow-issues/npm-trusted-publisher-activation.md).
             if ! npm view "$name" name >/dev/null 2>&1; then
               echo "::error::$name is not on npm yet. Publish it once by hand (npm publish --workspace $path --provenance=false), add it to sources/npm-packages.json in earcanjos-development/skills, run node scripts/npm-trust.mjs --apply there, then re-run this job."
               failed=1; continue
