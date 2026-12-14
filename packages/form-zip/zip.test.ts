@@ -322,6 +322,24 @@ describe("parseResponseZip with hostile archives (L11)", () => {
     // response object escapes to the caller to be saved.
   });
 
+  it("rejects a data entry larger than the 10 MB per-entry cap", async () => {
+    const oversized = {
+      ...HOSTILE_RESPONSE,
+      answers: { q1: "x".repeat(20_000_000) },
+    };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(oversized)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(HOSTILE_SURVEY)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow(/data\/response\.json|too large/);
+  });
+
+  it("imports a normal-sized data entry under the cap", async () => {
+    const bytes = makeZip({});
+    const parsed = await parseResponseZip(bytes);
+    expect(parsed.response.id).toBe("hostile-1");
+  });
+
   it("drops an oversized media entry (decompression-bomb guard) and imports the rest", async () => {
     const bomb = new Uint8Array(MAX_ZIP_MEDIA_ENTRY_BYTES + 1);
     const bytes = makeZip({
