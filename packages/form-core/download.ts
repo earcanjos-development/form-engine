@@ -23,8 +23,7 @@ export function generateFilename(prefix: string, ext = "json"): string {
   return `${sanitizeFilename(prefix)}-${formatTimestamp(new Date())}.${ext}`;
 }
 
-/** Saves an already-built Blob. The PDF path never becomes a string. */
-export function downloadBlob(filename: string, blob: Blob): void {
+function domSink(blob: Blob, filename: string): void {
   if (
     typeof URL === "undefined" ||
     typeof URL.createObjectURL !== "function" ||
@@ -43,6 +42,18 @@ export function downloadBlob(filename: string, blob: Blob): void {
   anchor.click();
   anchor.remove();
   URL.revokeObjectURL(url);
+}
+
+/**
+ * Saves an already-built Blob through a sink — the DOM anchor by default, or
+ * whatever a caller injects. The PDF path never becomes a string.
+ */
+export function downloadBlob(
+  filename: string,
+  blob: Blob,
+  sink: (blob: Blob, filename: string) => void = domSink,
+): void {
+  sink(blob, filename);
 }
 
 export function downloadFile(filename: string, content: string, mimeType: string): void {

@@ -223,12 +223,37 @@ export const getVisibleQuestions = (survey: SurveyDefinition, answers: object): 
   survey.questions.filter((question) => isQuestionVisible(question, answers as Answers));
 
 /**
+ * One pruning pass: the answers restricted to the questions that are visible
+ * against them, and nothing else. A single pass is NOT the fixed point — a
+ * pruned answer can hide the questions it controlled, so callers repeat the
+ * pass against its own output.
+ *
+ * Termination invariant: `kept` only ever holds keys `answers` already held,
+ * so each pass either drops at least one answer or returns an equal-sized
+ * subset — the answer set only shrinks, so repeating the pass ends within at
+ * most `Object.keys(answers).length` rounds at the fixed point.
+ */
+export function visibleAnswersOnce(
+  questions: Question[],
+  answers: Record<string, unknown>,
+): Record<string, unknown> {
+  const kept: Record<string, unknown> = {};
+  for (const question of questions) {
+    if (question.id in answers && isQuestionVisible(question, answers)) {
+      kept[question.id] = answers[question.id];
+    }
+  }
+  return kept;
+}
+
+/**
  * Remove answers and attachments for questions that are currently hidden.
  * Pure function — returns new objects, does not mutate inputs.
  * Called on save (PLAN #10), so what is stored matches what the surveyor saw.
  *
- * Repeats until nothing changes: a pruned answer can hide the questions it
- * controlled, so visibility is re-read against the answers that remain.
+ * Repeats `visibleAnswersOnce` until nothing changes: a pruned answer can
+ * hide the questions it controlled, so visibility is re-read against the
+ * answers that remain.
  */
 export function pruneHiddenAnswers(
   questions: Question[],
@@ -240,12 +265,7 @@ export function pruneHiddenAnswers(
 } {
   let current = answers;
   for (;;) {
-    const kept: Record<string, unknown> = {};
-    for (const question of questions) {
-      if (question.id in current && isQuestionVisible(question, current)) {
-        kept[question.id] = current[question.id];
-      }
-    }
+    const kept = visibleAnswersOnce(questions, current);
     if (Object.keys(kept).length === Object.keys(current).length) {
       break;
     }

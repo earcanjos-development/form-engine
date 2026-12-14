@@ -6,6 +6,7 @@ import {
   isPredicate,
   isQuestionVisible,
   pruneHiddenAnswers,
+  visibleAnswersOnce,
 } from "./branching";
 import { Question, Predicate, SurveyDefinition } from "@earcanjos/form-types";
 
@@ -454,5 +455,29 @@ describe("pruneHiddenAnswers", () => {
     const result = pruneHiddenAnswers(questions, { q1: "yes", q2: "v" });
     expect(result.answers).toEqual({ q1: "yes", q2: "v" });
     expect(result.images).toEqual({});
+  });
+});
+
+describe("visibleAnswersOnce", () => {
+  it("drops a hidden question's answer in one pass", () => {
+    const once: Question[] = [
+      { id: "q1", type: "text", label: "Q1", required: false },
+      { id: "q2", type: "text", label: "Q2", required: false, showIf: { q1: "yes" } },
+    ];
+    expect(visibleAnswersOnce(once, { q1: "no", q2: "stale" })).toEqual({ q1: "no" });
+  });
+
+  // One pass is deliberately not the fixed point: the stale q2 answer still
+  // shows q3, so q3 survives here — pruneHiddenAnswers is what loops.
+  it("keeps a dependant whose controller's stale answer still shows it", () => {
+    const chain: Question[] = [
+      { id: "q1", type: "text", label: "Q1", required: false },
+      { id: "q2", type: "text", label: "Q2", required: false, showIf: { q1: "yes" } },
+      { id: "q3", type: "text", label: "Q3", required: false, showIf: { q2: "yes" } },
+    ];
+    expect(visibleAnswersOnce(chain, { q1: "no", q2: "yes", q3: "stale" })).toEqual({
+      q1: "no",
+      q3: "stale",
+    });
   });
 });
