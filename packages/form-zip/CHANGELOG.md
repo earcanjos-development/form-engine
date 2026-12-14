@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.6.1](https://github.com/earcanjos-development/form-engine/compare/form-zip-v0.6.0...form-zip-v0.6.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **form-zip:** wire schemas, data caps and hostile-archive tests ([#40](https://github.com/earcanjos-development/form-engine/issues/40)) ([2e2e150](https://github.com/earcanjos-development/form-engine/commit/2e2e15043979b9f08cd91f7e5f22806f1eb922df))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @earcanjos/form-types bumped from ^0.6.0 to ^0.6.1
+    * @earcanjos/form-media bumped from ^0.6.0 to ^0.6.1
+
 ## [0.6.0](https://github.com/earcanjos-development/form-engine/compare/form-zip-v0.5.1...form-zip-v0.6.0) (2026-12-14)
 
 
