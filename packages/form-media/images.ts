@@ -79,6 +79,10 @@ export async function decodeImageDimensions(dataUrl: string): Promise<ImageDimen
     return fallback;
   }
 
+  if (typeof Image === "undefined") {
+    return fallback;
+  }
+
   return new Promise<ImageDimensions>((resolve) => {
     const url = createUrl(blob);
     const img = new Image();
