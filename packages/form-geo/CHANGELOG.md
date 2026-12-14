@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.1](https://github.com/earcanjos-development/form-engine/compare/form-geo-v0.5.0...form-geo-v0.5.1) (2026-12-14)
+
+
+### Chores
+
+* **form-geo:** Synchronize forms versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @earcanjos/form-types bumped from ^0.5.0 to ^0.5.1
+
 ## [0.5.0](https://github.com/earcanjos-development/form-engine/compare/form-geo-v0.4.0...form-geo-v0.5.0) (2026-12-11)
 
 
