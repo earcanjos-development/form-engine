@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { exportToJSON, generateFilename } from "@earcanjos/form-core/download";
+import { downloadBlob, exportToJSON, generateFilename } from "@earcanjos/form-core/download";
 import * as deprecatedExportAlias from "@earcanjos/form-core/export";
 import type { Response } from "@earcanjos/form-types";
 
@@ -87,6 +87,23 @@ describe("Task #7: Export", () => {
       );
       expect(generateFilename("con")).toMatch(/^export-con-\d{4}-\d{2}-\d{2}-\d{6}\.json$/);
       expect(generateFilename("")).toMatch(/^export-\d{4}-\d{2}-\d{2}-\d{6}\.json$/);
+    });
+  });
+
+  describe("downloadBlob", () => {
+    it("hands the blob and filename to an injected sink", () => {
+      const blob = new Blob(["payload"], { type: "application/json" });
+      const seen: Array<{ blob: Blob; filename: string }> = [];
+      downloadBlob("response.json", blob, (b, filename) => {
+        seen.push({ blob: b, filename });
+      });
+      expect(seen).toEqual([{ blob, filename: "response.json" }]);
+    });
+
+    it("no-ops through the DOM default outside a real browser", () => {
+      // jsdom defines document but not URL.createObjectURL, so the default
+      // sink's guard returns before touching the DOM.
+      expect(() => downloadBlob("response.json", new Blob(["x"]))).not.toThrow();
     });
   });
 

@@ -37,6 +37,7 @@ import { changelogFieldLabel, formatChangelogEntry } from '@earcanjos/form-core/
 - `isQuestionVisible`
 - `getVisibleQuestions`
 - `pruneHiddenAnswers`
+- `visibleAnswersOnce`
 
 ### `build-identity`
 
@@ -66,6 +67,11 @@ import { changelogFieldLabel, formatChangelogEntry } from '@earcanjos/form-core/
 
 `./export` still works as a deprecated alias re-exporting these (removed only
 with the owner's yes).
+
+`download.ts` imports `sanitizeFilename` from `@earcanjos/form-media` — the
+one place form-core depends on form-media (filename hygiene kept as one
+tested implementation instead of a forked copy). A deliberate exception to
+the core→types layering until a breaking release moves the helper down.
 
 ### `locale-answers`
 
