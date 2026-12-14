@@ -1,3 +1,4 @@
+import { ROLES } from "@earcanjos/form-types";
 import type { Role } from "@earcanjos/form-types";
 
 export type { Role };
@@ -22,6 +23,7 @@ export interface RoleStorageOptions {
 
 const DEFAULT_ROLE_KEY = "inquerito.role";
 const DEFAULT_USER_KEY = "inquerito.user";
+const ROLE_VALUES = new Set<unknown>(ROLES);
 
 function resolveStorage(opts?: RoleStorageOptions): Storage | undefined {
   if (opts?.storage) return opts.storage;
@@ -30,13 +32,7 @@ function resolveStorage(opts?: RoleStorageOptions): Storage | undefined {
 }
 
 function isRole(value: unknown): value is Role {
-  return (
-    value === "viewer" ||
-    value === "editor" ||
-    value === "master" ||
-    value === "admin" ||
-    value === "masterAdmin"
-  );
+  return ROLE_VALUES.has(value);
 }
 
 /**

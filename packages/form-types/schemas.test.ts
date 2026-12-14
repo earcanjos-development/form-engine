@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { z } from "zod";
+import { QUESTION_TYPES, type QuestionType } from "./models";
 import {
   SurveySchema,
   QuestionSchema,
@@ -291,6 +292,35 @@ describe("Batch B2: L1 new question types", () => {
     expect(() =>
       QuestionSchema.parse({ id: "q4", type: "rating", label: "Score", required: false }),
     ).toThrow();
+  });
+});
+
+const QUESTION_TYPE_COVERAGE = {
+  text: true,
+  "multiple-choice": true,
+  checkbox: true,
+  multi: true,
+  image: true,
+  number: true,
+  date: true,
+  textarea: true,
+} satisfies Record<QuestionType, true>;
+
+describe("QUESTION_TYPES single source", () => {
+  it("parses every question type through both schema paths", () => {
+    expect(Object.keys(QUESTION_TYPE_COVERAGE).sort()).toEqual([...QUESTION_TYPES].sort());
+    for (const type of QUESTION_TYPES) {
+      const question = { id: `q-${type}`, type, label: type, required: false };
+      expect(QuestionSchema.parse(question).type).toBe(type);
+      expect(
+        SurveySchema.parse({
+          version: "1.0.0",
+          title: "T",
+          description: "D",
+          questions: [question],
+        }).questions[0]?.type,
+      ).toBe(type);
+    }
   });
 });
 

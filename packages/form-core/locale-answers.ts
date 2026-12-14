@@ -1,4 +1,5 @@
 import type { Question, SurveyDefinition } from "@earcanjos/form-types";
+import { assertNever } from "./assert-never.js";
 
 // A pt<->en survey swap keeps the same session, but option *labels* differ
 // between locales while their order does not. So a `multiple-choice` answer
@@ -41,20 +42,48 @@ function remapAnswer(
   targetQuestion: Question,
   value: unknown,
 ): unknown {
-  if (sourceQuestion?.type === "multiple-choice" && targetQuestion.type === "multiple-choice") {
-    return entryByIndex(sourceQuestion, targetQuestion, value);
-  }
-
-  if (sourceQuestion?.type === "multi" && targetQuestion.type === "multi") {
-    // Not the selection array a multi answer should be — carry it across
-    // rather than inventing structure the source never had.
-    if (!Array.isArray(value)) {
+  switch (targetQuestion.type) {
+    case "multiple-choice":
+      return remapChoice(sourceQuestion, targetQuestion, value);
+    case "multi":
+      return remapMultiAnswer(sourceQuestion, targetQuestion, value);
+    case "text":
+    case "checkbox":
+    case "image":
+    case "number":
+    case "date":
+    case "textarea":
       return value;
-    }
-    return remapSelection(sourceQuestion, targetQuestion, value);
+    default:
+      return assertNever(targetQuestion.type);
   }
+}
 
-  return value;
+function remapChoice(
+  sourceQuestion: Question | undefined,
+  targetQuestion: Question,
+  value: unknown,
+): unknown {
+  if (sourceQuestion?.type !== "multiple-choice") {
+    return value;
+  }
+  return entryByIndex(sourceQuestion, targetQuestion, value);
+}
+
+function remapMultiAnswer(
+  sourceQuestion: Question | undefined,
+  targetQuestion: Question,
+  value: unknown,
+): unknown {
+  if (sourceQuestion?.type !== "multi") {
+    return value;
+  }
+  // Not the selection array a multi answer should be — carry it across
+  // rather than inventing structure the source never had.
+  if (!Array.isArray(value)) {
+    return value;
+  }
+  return remapSelection(sourceQuestion, targetQuestion, value);
 }
 
 /**

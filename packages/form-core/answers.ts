@@ -1,4 +1,5 @@
 import type { Question } from "@earcanjos/form-types";
+import { assertNever } from "./assert-never.js";
 
 // ---------------------------------------------------------------------------
 // L1 — locale-neutral number parse / format
@@ -151,9 +152,31 @@ export function countMissingRequired(
     if (!question.required) {
       return false;
     }
-    if (question.type === "image") {
-      return (images[question.id] ?? []).length === 0;
-    }
-    return !hasAnswerValue(answers[question.id]);
+    return isRequiredQuestionMissing(question, answers, images);
   }).length;
+}
+
+function isRequiredQuestionMissing(
+  question: Question,
+  answers: Record<string, unknown>,
+  images: Record<string, unknown[]>,
+): boolean {
+  switch (question.type) {
+    case "image":
+      return hasNoAttachments(images, question.id);
+    case "text":
+    case "multiple-choice":
+    case "checkbox":
+    case "multi":
+    case "number":
+    case "date":
+    case "textarea":
+      return !hasAnswerValue(answers[question.id]);
+    default:
+      return assertNever(question.type);
+  }
+}
+
+function hasNoAttachments(images: Record<string, unknown[]>, questionId: string): boolean {
+  return (images[questionId] ?? []).length === 0;
 }

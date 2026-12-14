@@ -7,21 +7,26 @@
  * `types/instance` needs it while `core/roles` needs `SurveyInstance` — as
  * separate packages that is a dependency cycle, and this leaf module breaks it.
  */
-export type Role = "viewer" | "editor" | "master" | "admin" | "masterAdmin";
+export const ROLES = ["viewer", "editor", "master", "admin", "masterAdmin"] as const;
 
-export type QuestionType =
-  | "text"
-  | "multiple-choice"
-  | "checkbox"
+export type Role = (typeof ROLES)[number];
+
+export const QUESTION_TYPES = [
+  "text",
+  "multiple-choice",
+  "checkbox",
   // Multi-select: `options` lists the choices, the answer is the array of
   // selected labels. Shares multiple-choice's option-index locale contract
   // (labels differ per language, order never does); `required` means at
   // least one selection — an empty array is not an answer.
-  | "multi"
-  | "image"
-  | "number"
-  | "date"
-  | "textarea";
+  "multi",
+  "image",
+  "number",
+  "date",
+  "textarea",
+] as const;
+
+export type QuestionType = (typeof QUESTION_TYPES)[number];
 
 // ---------------------------------------------------------------------------
 // L1 — answer value types
@@ -43,7 +48,9 @@ export type AnswerValue = string | number | boolean | unknown[];
 // L2 — predicate AST (schemaVersion 2 branching)
 // ---------------------------------------------------------------------------
 
-export type PredicateOperator = "eq" | "ne" | "gt" | "lt" | "gte" | "lte" | "in";
+export const PREDICATE_OPERATORS = ["eq", "ne", "gt", "lt", "gte", "lte", "in"] as const;
+
+export type PredicateOperator = (typeof PREDICATE_OPERATORS)[number];
 
 /**
  * Recursive branching predicate for schemaVersion 2 survey files.
