@@ -1,7 +1,8 @@
 # HANDOFF — form-engine start here
 
-**Last verified:** 2026-12-09 · `npm run ci` green — typecheck 0 · build 0 · **400 tests** ·
-fallow audit 0 findings · all eight `@earcanjos/*` packages published at **0.3.0**.
+**Last verified:** 2026-12-14 · `npm run ci` green — typecheck 0 · build 0 · **414 tests**
+in 26 test files · fallow audit 0 findings · 3,845 source lines / 4,781 test lines · all
+nine `@earcanjos/*` packages published at **0.5.0**.
 
 ## What this is
 
