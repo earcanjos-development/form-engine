@@ -1,6 +1,6 @@
 {
   "name": "@earcanjos/form-xlsx",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Spreadsheet template patching over hucre: clone a styled .xlsx template, patch input cells, save the result with the template's shape intact",
   "license": "MIT",
   "files": [

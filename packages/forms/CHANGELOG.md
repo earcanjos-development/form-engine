@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.6.2](https://github.com/earcanjos-development/form-engine/compare/forms-v0.6.1...forms-v0.6.2) (2026-12-14)
+
+
+### Documentation
+
+* add release runbook and truthful package/learning docs ([#43](https://github.com/earcanjos-development/form-engine/issues/43)) ([f035d56](https://github.com/earcanjos-development/form-engine/commit/f035d561466d1bf6298d735167e8fc1e8142c838))
+
+
+### Chores
+
+* release 0.6.2 ([3030369](https://github.com/earcanjos-development/form-engine/commit/30303694c5b82ca01b1793b3030f779410932de5))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @earcanjos/form-types bumped from ^0.6.1 to ^0.6.2
+    * @earcanjos/form-core bumped from ^0.6.1 to ^0.6.2
+    * @earcanjos/form-media bumped from ^0.6.1 to ^0.6.2
+    * @earcanjos/form-geo bumped from ^0.6.1 to ^0.6.2
+    * @earcanjos/form-zip bumped from ^0.6.1 to ^0.6.2
+    * @earcanjos/form-pdf bumped from ^0.6.1 to ^0.6.2
+    * @earcanjos/form-xlsx bumped from ^0.6.1 to ^0.6.2
+
 ## [0.6.1](https://github.com/earcanjos-development/form-engine/compare/forms-v0.6.0...forms-v0.6.1) (2026-12-14)
 
 
