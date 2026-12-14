@@ -246,12 +246,28 @@ describe("parseResponseZip with bare base64 (backward compat)", () => {
 
 const { zipSync, strToU8 } = await import("fflate");
 
+const HOSTILE_RESPONSE = {
+  id: "hostile-1",
+  surveyId: "05-fast",
+  surveyVersion: "1.0.0",
+  answers: {},
+  images: [],
+  startedAt: "2026-09-01T10:05:00.000Z",
+  status: "submitted",
+};
+
+const HOSTILE_SURVEY = {
+  id: "05-fast",
+  version: "1.0.0",
+  title: "Hostile survey",
+  description: "Fixture",
+  questions: [],
+};
+
 function makeZip(entries: Record<string, Uint8Array>): Uint8Array {
   return zipSync({
-    [ZIP_ENTRY_RESPONSE]: strToU8(
-      JSON.stringify({ id: "hostile-1", surveyId: "05-fast", answers: {}, images: [] }),
-    ),
-    [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify({ id: "05-fast", questions: [] })),
+    [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(HOSTILE_RESPONSE)),
+    [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(HOSTILE_SURVEY)),
     ...entries,
   });
 }

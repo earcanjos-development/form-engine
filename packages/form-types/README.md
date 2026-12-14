@@ -49,6 +49,11 @@ import { SurveySchema, QuestionSchema, ResponseSchema, isValidIsoCalendarDate } 
 - `SurveyProvider`
 - `CatalogEntry`
 
+### `wire-schemas`
+
+- `ResponseWireSchema`
+- `SurveyWireSchema`
+
 ### `schemas`
 
 - `NumberAnswerSchema`

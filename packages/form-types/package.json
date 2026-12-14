@@ -29,6 +29,11 @@
       "types": "./dist/schemas.d.ts",
       "default": "./dist/schemas.js"
     },
+    "./wire-schemas": {
+      "@earcanjos/source": "./wire-schemas.ts",
+      "types": "./dist/wire-schemas.d.ts",
+      "default": "./dist/wire-schemas.js"
+    },
     "./instance": {
       "@earcanjos/source": "./instance.ts",
       "types": "./dist/instance.d.ts",

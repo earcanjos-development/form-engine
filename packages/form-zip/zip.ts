@@ -2,6 +2,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import type { Response, SurveyDefinition } from "@earcanjos/form-types";
 import type { ChangelogEntry } from "@earcanjos/form-types";
 import { MAX_CHANGELOG_ENTRIES } from "@earcanjos/form-types";
+import { ResponseWireSchema, SurveyWireSchema } from "@earcanjos/form-types/wire-schemas";
 import { sniffImageMime } from "@earcanjos/form-media/image-format";
 import { sanitizeFilename } from "@earcanjos/form-media/filename";
 
@@ -152,8 +153,20 @@ export async function parseResponseZip(bytes: Uint8Array): Promise<ParsedRespons
     throw new Error(`missing ${ZIP_ENTRY_SURVEY}`);
   }
 
-  const response = JSON.parse(strFromU8(responseEntry)) as Response;
-  const survey = JSON.parse(strFromU8(surveyEntry)) as SurveyDefinition;
+  // Both JSON documents are untrusted until the wire schemas accept them:
+  // JSON dates arrive as ISO strings and are normalized back to Date objects.
+  const parsedResponse = ResponseWireSchema.safeParse(JSON.parse(strFromU8(responseEntry)));
+  if (!parsedResponse.success) {
+    throw new Error("response entry is not a survey response");
+  }
+  const response: Response = { ...parsedResponse.data, images: [] };
+
+  const parsedSurvey = SurveyWireSchema.safeParse(JSON.parse(strFromU8(surveyEntry)));
+  if (!parsedSurvey.success) {
+    throw new Error("survey entry is not a survey definition");
+  }
+  // The tolerant wire schema keeps old surveys' optional metadata as-is.
+  const survey = parsedSurvey.data as SurveyDefinition;
 
   // The history entry is optional (archives from older builds lack it) but,
   // like everything inside a hostile archive, validated when present: a lying
@@ -186,13 +199,6 @@ export async function parseResponseZip(bytes: Uint8Array): Promise<ParsedRespons
         };
       })
       .slice(-MAX_CHANGELOG_ENTRIES);
-  }
-
-  if (!response || typeof response.id !== "string" || typeof response.surveyId !== "string") {
-    throw new Error("response entry is not a survey response");
-  }
-  if (!survey || typeof survey.id !== "string" || !Array.isArray(survey.questions)) {
-    throw new Error("survey entry is not a survey definition");
   }
 
   // Photos travel as files; the base64 the app stores is rebuilt from them so
