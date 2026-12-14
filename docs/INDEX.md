@@ -6,10 +6,11 @@ unindexed.
 
 ## Counting rule
 
-The hand-written set is **19 files**: five root `.md` files (`README.md`,
+The hand-written set is **21 files**: five root `.md` files (`README.md`,
 `HANDOFF.md`, `AGENTS.md`, `CLAUDE.md`, `CONCEPTS.md`), `llms.txt` (not a
 `.md`), `packages/README.md`, the nine package READMEs, `docs/INDEX.md`
-(this file) and the two solution notes under `docs/solutions/`.
+(this file), `docs/PLAN.md`, `docs/release-runbook.md` and the two solution
+notes under `docs/solutions/`.
 
 Two populations are deliberately out of scope:
 
@@ -18,10 +19,10 @@ Two populations are deliberately out of scope:
 - **20 installed skill docs under `.agents/**`** — restored from
   `skills-lock.json`; `AGENTS.md` forbids editing an installed skill.
 
-So `git ls-files '*.md' | wc -l` reports **47**: 27 outside `.agents/` (18
+So `git ls-files '*.md' | wc -l` reports **49**: 29 outside `.agents/` (20
 hand-written `.md` files listed below plus the 9 generated package
 CHANGELOGs) and 20 under `.agents/`. `llms.txt` is hand-written but not
-marked down, so it is in the 19 but not in the 27.
+marked down, so it is in the 21 but not in the 29.
 
 ## Hand-written documents
 
@@ -44,6 +45,8 @@ marked down, so it is in the 19 but not in the 27.
 | `packages/form-pwa/README.md` | `@earcanjos/form-pwa` API reference (build-side only) | Package users | verified 2026-12-14 |
 | `packages/forms/README.md` | `@earcanjos/forms` umbrella API reference | Package users | verified 2026-12-14 |
 | `docs/INDEX.md` | This canonical index and its counting rule | Maintainers, agents | new 2026-12-14 |
+| `docs/PLAN.md` | One ranked work file (Now / Next / Later) pointing at catalog IDs | Maintainers, agents | new 2026-12-14 |
+| `docs/release-runbook.md` | Procedure for the four release failure cases, diagnosis commands, log-line verification and the 0.5.0 changelog artefact | Maintainers, release operators | new 2026-12-14 |
 | `docs/solutions/architecture-patterns/vendoring-a-dead-npm-library-into-a-workspace-package.md` | Pattern for vendoring a dead npm library into a workspace package, with the dated form-xlsx history | Maintainers, agents | verified 2026-12-14 |
 | `docs/solutions/workflow-issues/npm-trusted-publisher-activation.md` | Why a hand-published first release leaves npm trusted publishing pending and expires it; the 2-day activation window | Maintainers, release operators | verified 2026-12-14 |
 

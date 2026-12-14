@@ -64,7 +64,9 @@ contrast maths (`@earcanjos/form-core/contrast`).
 
 ## Publishing
 
-All packages share one version and publish only from CI, never by hand:
+All packages share one version and publish only from CI, never by hand —
+except a package new to npm, which cannot be created by trusted publishing
+and is published once by hand before CI takes over (step 3):
 
 1. Merged PRs pile up in one Release Please PR ("chore: release main").
    Its version comes from the PR titles (`feat:` minor, `fix:` patch while
@@ -84,7 +86,8 @@ All packages share one version and publish only from CI, never by hand:
    trust setup and a real release have to fit in that window
    ([the learning](../docs/solutions/workflow-issues/npm-trusted-publisher-activation.md)).
 
-Ask before merging the release PR (see `AGENTS.md`).
+Ask before merging the release PR (see `AGENTS.md`). When a release fails,
+see [the release runbook](../docs/release-runbook.md).
 
 ## Package map
 
@@ -97,4 +100,4 @@ Ask before merging the release PR (see `AGENTS.md`).
 | `@earcanjos/form-zip` | `form-types`, `form-media`, `fflate` | survey ZIP export and import with hostile-archive validation |
 | `@earcanjos/form-pdf` | `form-types`, `form-core`, `form-media`, `form-geo`, `jspdf` | survey PDF export: answers, photos, changelog |
 | `@earcanjos/form-xlsx` | `hucre` | spreadsheet template cloning and cell patching with the template's shape intact |
-| `@earcanjos/forms` | every package above | umbrella that re-exports everything |
+| `@earcanjos/forms` | every runtime package above | umbrella that re-exports every runtime module except the build-side `form-pwa` |
