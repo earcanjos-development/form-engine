@@ -78,7 +78,11 @@ All packages share one version and publish only from CI, never by hand:
    publish it once by hand (`npm publish --workspace packages/<name>
    --provenance=false`), add it to `sources/npm-packages.json` in
    earcanjos-development/skills, run `node scripts/npm-trust.mjs --apply`
-   there, then re-run the job (it skips versions already on npm).
+   there, then re-run the job (it skips versions already on npm). That trust
+   setup is **unvalidated** until a publish through this workflow succeeds,
+   and npm expires it **within 2 days** if none does, so the hand publish, the
+   trust setup and a real release have to fit in that window
+   ([the learning](../docs/solutions/workflow-issues/npm-trusted-publisher-activation.md)).
 
 Ask before merging the release PR (see `AGENTS.md`).
 
