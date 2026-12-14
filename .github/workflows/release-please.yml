@@ -109,9 +109,13 @@ jobs:
 
   publish:
     needs: [release-please, checks]
+    # Fail closed: the job that writes to npm runs only when the gates ran and
+    # passed. A skipped checks job counts as red here on purpose; the release
+    # classifier (.github/ci-on-demand.json) keeps release checks `always`, so
+    # a skip means the wiring is wrong, not that this release is docs-only.
     if: >-
       !cancelled() && needs.release-please.outputs.releases_created == 'true'
-      && (needs.checks.result == 'success' || needs.checks.result == 'skipped')
+      && needs.checks.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
