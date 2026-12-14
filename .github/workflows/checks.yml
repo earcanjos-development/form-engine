@@ -58,6 +58,51 @@ jobs:
           if [ -z "$gates" ]; then echo "::error::Set \"gates\" in .github/ci-on-demand.json."; exit 1; fi
           bash -eo pipefail -c "$gates"
 
+  pack-paths:
+    if: inputs.verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.changed.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # diff against the PR base needs history
+      - id: changed
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          base="origin/${BASE_REF:-main}"
+          if ! git rev-parse --verify --quiet "$base" >/dev/null; then
+            base="HEAD~1"
+          fi
+          files="$(git diff --name-only "$base"...HEAD 2>/dev/null || true)"
+          if printf '%s\n' "$files" | grep -Eq '^(packages/.*\.(ts|json)|test/pack\.test\.ts|vitest\.config\.ts)$'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  pack:
+    needs: pack-paths
+    if: inputs.verify && needs.pack-paths.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: pack-and-import smoke test
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: npm test -- test/pack.test.ts
+
   smoke:
     if: inputs.smoke
     runs-on: ubuntu-latest

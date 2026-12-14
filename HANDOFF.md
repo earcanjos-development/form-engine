@@ -2,7 +2,7 @@
 
 **Last verified:** 2026-12-14 · `npm run ci` green — typecheck 0 · build 0 · **414 tests**
 in 26 test files · fallow audit 0 findings · 3,845 source lines / 4,781 test lines · all
-nine `@earcanjos/*` packages published at **0.5.0**.
+nine `@earcanjos/*` packages published at **0.5.1** with SLSA provenance.
 
 ## What this is
 
@@ -31,6 +31,11 @@ This file is the state — read it before `AGENTS.md` when resuming.
   **`publish, stage publish`** — allow-publish, not stage-only. The command exposes no creation
   date. This unblocks FE-002 (the trusted provenance patch for the one package still without
   attestations).
+- **2026-12-14 form-xlsx provenance (FE-002)** — the release-0.5.1 workflow published all
+  nine packages through OIDC; the registry's `dist.attestations` on
+  `@earcanjos/form-xlsx@0.5.1` carries `https://slsa.dev/provenance/v1`, so the last package
+  without attestations now has provenance. No trust or publish action was left for a local
+  branch.
 
 ## What is open
 
