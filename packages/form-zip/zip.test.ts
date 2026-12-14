@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { unzipSync } from "fflate";
 import {
@@ -425,5 +427,59 @@ describe("parseResponseZip with hostile archives (L11)", () => {
     const bytes = makeZip({ "media/q1-1.webp": new Uint8Array(webp) });
     const parsed = await parseResponseZip(bytes);
     expect(parsed.response.images[0].mimeType).toBe("image/webp");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Backward compatibility: an archive exported before the wire schemas landed.
+// The fixture has no changelog, bare-base64 legacy images, and a survey with
+// none of the newer optional metadata (schemaVersion, surveySet, locale).
+// ---------------------------------------------------------------------------
+
+describe("legacy archive fixture", () => {
+  const fixture = () =>
+    new Uint8Array(readFileSync(join(import.meta.dirname, "fixtures", "legacy-archive.zip")));
+
+  it("imports an archive produced before the wire schemas existed", async () => {
+    const parsed = await parseResponseZip(fixture());
+
+    expect(parsed.response.id).toBe("legacy-2026-08-01T09-00-00-000Z");
+    expect(parsed.response.surveyId).toBe("05-fast");
+    expect(parsed.response.surveyVersion).toBe("1.0.0");
+    expect(parsed.response.answers).toEqual({ q1: "Brick", q2: 42, q3: true });
+    expect(parsed.response.startedAt).toBeInstanceOf(Date);
+    expect(parsed.response.startedAt.toISOString()).toBe("2026-08-01T09:00:00.000Z");
+    expect(parsed.response.completedAt).toBeUndefined();
+    expect(parsed.response.status).toBe("submitted");
+    expect(parsed.changelog).toBeUndefined();
+
+    expect(parsed.survey.id).toBe("05-fast");
+    expect(parsed.survey.questions.map((question) => question.id)).toEqual([
+      "q1",
+      "q2",
+      "q3",
+      "q20",
+    ]);
+    expect(parsed.survey.createdAt).toBeInstanceOf(Date);
+
+    expect(parsed.response.images).toHaveLength(1);
+    expect(parsed.response.images[0].questionId).toBe("q20");
+    expect(parsed.response.images[0].mimeType).toBe("image/jpeg");
+    expect(parsed.response.images[0].base64).toBe(
+      "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==",
+    );
+  });
+
+  it("round-trips the legacy fixture through buildResponseZip", async () => {
+    const first = await parseResponseZip(fixture());
+    const rebuilt = await buildResponseZip(first.survey, first.response, first.changelog);
+    const second = await parseResponseZip(rebuilt);
+
+    expect(second.response.id).toBe(first.response.id);
+    expect(second.response.answers).toEqual(first.response.answers);
+    expect(second.response.images).toHaveLength(1);
+    expect(second.response.images[0].base64).toBe(first.response.images[0].base64);
+    expect(second.survey.id).toBe(first.survey.id);
+    expect(second.survey.questions).toHaveLength(first.survey.questions.length);
   });
 });
