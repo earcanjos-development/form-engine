@@ -1,4 +1,10 @@
-import { Question, Predicate, SurveyDefinition, type LegacyCondition } from "@earcanjos/form-types";
+import {
+  Question,
+  Predicate,
+  SurveyDefinition,
+  type LegacyCondition,
+  type PredicateOperator,
+} from "@earcanjos/form-types";
 
 type Answers = Record<string, unknown>;
 
@@ -45,7 +51,7 @@ export function isPredicate(value: unknown): value is Predicate {
 
 function evalLeaf(
   questionId: string,
-  op: string,
+  op: PredicateOperator,
   value: unknown,
   answers: Answers,
   depth: number,
@@ -60,7 +66,7 @@ function evalLeaf(
   return evalOperator(actual, op, value);
 }
 
-function evalOperator(actual: unknown, op: string, value: unknown): boolean {
+function evalOperator(actual: unknown, op: PredicateOperator, value: unknown): boolean {
   switch (op) {
     case "eq":
       return actual === value;
@@ -76,8 +82,6 @@ function evalOperator(actual: unknown, op: string, value: unknown): boolean {
       return isNumber(actual) && isNumber(value) && actual <= value;
     case "in":
       return Array.isArray(value) && value.includes(actual);
-    default:
-      return false;
   }
 }
 

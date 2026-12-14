@@ -1,5 +1,55 @@
 import { describe, it, expect, beforeEach } from "vitest";
+import { ROLES, type Role } from "@earcanjos/form-types";
 import { canEdit, getCurrentRole, getCurrentUser, createSurveyInstance } from "@earcanjos/form-core/roles";
+
+const CAN_EDIT_MATRIX: Record<Role, ReadonlyArray<readonly [boolean, boolean, boolean]>> = {
+  viewer: [
+    [true, false, false],
+    [true, true, false],
+    [false, false, false],
+    [false, true, false],
+  ],
+  editor: [
+    [true, false, true],
+    [true, true, false],
+    [false, false, false],
+    [false, true, false],
+  ],
+  master: [
+    [true, false, true],
+    [true, true, true],
+    [false, false, true],
+    [false, true, true],
+  ],
+  admin: [
+    [true, false, true],
+    [true, true, true],
+    [false, false, true],
+    [false, true, true],
+  ],
+  masterAdmin: [
+    [true, false, true],
+    [true, true, true],
+    [false, false, true],
+    [false, true, true],
+  ],
+};
+
+describe("canEdit exhaustive matrix", () => {
+  for (const role of ROLES) {
+    it(`${role}: every owner/locked combination`, () => {
+      const rows = CAN_EDIT_MATRIX[role];
+      expect(rows).toBeDefined();
+      for (const [isOwner, locked, expected] of rows) {
+        const ownerId = isOwner ? "u" : "other";
+        expect(
+          canEdit({ ownerId, locked }, role, "u"),
+          `${role} owner=${isOwner} locked=${locked}`,
+        ).toBe(expected);
+      }
+    });
+  }
+});
 
 describe("canEdit", () => {
   it("viewer can never edit", () => {

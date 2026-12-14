@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isValidIsoCalendarDate } from "./iso-date.js";
+import { PREDICATE_OPERATORS, QUESTION_TYPES } from "./models.js";
 import type { Predicate } from "./models.js";
 
 // ---------------------------------------------------------------------------
@@ -36,7 +37,7 @@ export const AnswersSchema = z.record(z.string(), AnswerValueSchema);
 // L2 — predicate schemas (recursive, schemaVersion 2 branching)
 // ---------------------------------------------------------------------------
 
-const PredicateOperatorSchema = z.enum(["eq", "ne", "gt", "lt", "gte", "lte", "in"]);
+const PredicateOperatorSchema = z.enum(PREDICATE_OPERATORS);
 
 // Zod 4 infers `value: z.unknown()` as a required key, matching Predicate, so the
 // recursive schema needs no cast (Zod 3 made it optional and needed `as any`).
@@ -67,25 +68,27 @@ export const SurveySetSchema = z.object({
 });
 
 // ---------------------------------------------------------------------------
+// Question schema (standalone — used by tests and the app)
+// ---------------------------------------------------------------------------
+
+export const QuestionSchema = z.object({
+  id: z.string(),
+  type: z.enum(QUESTION_TYPES),
+  label: z.string(),
+  description: z.string().optional(),
+  required: z.boolean().default(false),
+  options: z.array(z.string()).optional(),
+  allowNewValues: z.boolean().optional(),
+  showIf: z.union([PredicateSchema, LegacyConditionSchema]).optional(),
+  hideIf: z.union([PredicateSchema, LegacyConditionSchema]).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+});
+
+// ---------------------------------------------------------------------------
 // SurveyDefinition schema — the validated JSON shape of a survey file
 // ---------------------------------------------------------------------------
 
 const semverRegex = /^\d+\.\d+\.\d+$/;
-
-const surveyQuestionsSchema = z.array(
-  z.object({
-    id: z.string(),
-    type: z.enum(["text", "multiple-choice", "checkbox", "multi", "image", "number", "date", "textarea"]),
-    label: z.string(),
-    description: z.string().optional(),
-    required: z.boolean().default(false),
-    options: z.array(z.string()).optional(),
-    allowNewValues: z.boolean().optional(),
-    showIf: z.union([PredicateSchema, LegacyConditionSchema]).optional(),
-    hideIf: z.union([PredicateSchema, LegacyConditionSchema]).optional(),
-    metadata: z.record(z.string(), z.unknown()).optional(),
-  }),
-);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -136,7 +139,7 @@ export const SurveySchema = z
     source: z.string().optional(),
     schemaVersion: z.number().int().min(1).max(2).optional(),
     surveySet: SurveySetSchema.optional(),
-    questions: surveyQuestionsSchema,
+    questions: z.array(QuestionSchema),
   })
   .refine(
     (survey) => {
@@ -211,23 +214,6 @@ export const ChangelogEntrySchema = z.object({
 });
 
 export const MAX_CHANGELOG_ENTRIES = 100;
-
-// ---------------------------------------------------------------------------
-// Question schema (standalone — used by tests and the app)
-// ---------------------------------------------------------------------------
-
-export const QuestionSchema = z.object({
-  id: z.string(),
-  type: z.enum(["text", "multiple-choice", "checkbox", "multi", "image", "number", "date", "textarea"]),
-  label: z.string(),
-  description: z.string().optional(),
-  required: z.boolean().default(false),
-  options: z.array(z.string()).optional(),
-  allowNewValues: z.boolean().optional(),
-  showIf: z.union([PredicateSchema, LegacyConditionSchema]).optional(),
-  hideIf: z.union([PredicateSchema, LegacyConditionSchema]).optional(),
-  metadata: z.record(z.string(), z.unknown()).optional(),
-});
 
 // ---------------------------------------------------------------------------
 // Image / GPS / Response schemas
