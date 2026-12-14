@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.6.0](https://github.com/earcanjos-development/form-engine/compare/form-pdf-v0.5.1...form-pdf-v0.6.0) (2026-12-14)
+
+
+### Chores
+
+* **form-pdf:** Synchronize forms versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @earcanjos/form-types bumped from ^0.5.1 to ^0.6.0
+    * @earcanjos/form-core bumped from ^0.5.1 to ^0.6.0
+    * @earcanjos/form-media bumped from ^0.5.1 to ^0.6.0
+    * @earcanjos/form-geo bumped from ^0.5.1 to ^0.6.0
+
 ## [0.5.1](https://github.com/earcanjos-development/form-engine/compare/form-pdf-v0.5.0...form-pdf-v0.5.1) (2026-12-14)
 
 
