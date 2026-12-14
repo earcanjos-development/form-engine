@@ -55,5 +55,7 @@ and [packages/README.md](packages/README.md).
 - [CONCEPTS.md](CONCEPTS.md) — shared domain vocabulary
 - [HANDOFF.md](HANDOFF.md) — current state, traps and open work
 - [docs/INDEX.md](docs/INDEX.md) — every hand-written document with its purpose, audience and status
+- [docs/PLAN.md](docs/PLAN.md) — the one ranked work file
+- [docs/release-runbook.md](docs/release-runbook.md) — release failure cases and diagnosis
 - [llms.txt](llms.txt) — package list and every export, for LLM context
 - [docs/solutions/](docs/solutions/) — solved-problem notes
