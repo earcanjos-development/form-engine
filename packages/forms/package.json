@@ -1,7 +1,7 @@
 {
   "name": "@earcanjos/forms",
   "version": "0.6.1",
-  "description": "Umbrella: the full form/questionnaire engine, re-exporting every subpackage",
+  "description": "Umbrella: the full form/questionnaire engine, re-exporting every runtime subpackage (build-side form-pwa is excluded)",
   "license": "MIT",
   "files": [
     "dist",
