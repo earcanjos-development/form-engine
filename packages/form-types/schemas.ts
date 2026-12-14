@@ -87,6 +87,38 @@ const surveyQuestionsSchema = z.array(
   }),
 );
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const CONDITION_GROUP_KEYS = new Set(["all", "any", "$and", "$or"]);
+
+const isPredicateLeaf = (
+  condition: Record<string, unknown>,
+): condition is Record<string, unknown> & { questionId: string } =>
+  typeof condition.questionId === "string" && typeof condition.op === "string";
+
+function pushConditionChildren(condition: unknown, out: string[]): void {
+  if (Array.isArray(condition)) {
+    for (const child of condition) conditionQuestionIds(child, out);
+  }
+}
+
+/** Collect question ids referenced by a predicate AST or legacy condition map. */
+function conditionQuestionIds(condition: unknown, out: string[]): void {
+  if (!isRecord(condition)) {
+    return;
+  }
+  if (isPredicateLeaf(condition)) {
+    out.push(condition.questionId);
+    return;
+  }
+  for (const [key, value] of Object.entries(condition)) {
+    if (CONDITION_GROUP_KEYS.has(key)) pushConditionChildren(value, out);
+    else if (key === "not") conditionQuestionIds(value, out);
+    else if (!key.startsWith("$")) out.push(key);
+  }
+}
+
 export const SurveySchema = z
   .object({
     id: z.string().optional(),
@@ -118,7 +150,38 @@ export const SurveySchema = z
       message: "hideIf is only allowed in schemaVersion 2",
       path: ["questions"],
     },
-  );
+  )
+  .superRefine((survey, ctx) => {
+    const multiIds = new Set(
+      survey.questions.filter((question) => question.type === "multi").map((question) => question.id),
+    );
+    if (multiIds.size === 0) {
+      return;
+    }
+    for (const [index, question] of survey.questions.entries()) {
+      for (const key of ["showIf", "hideIf"] as const) {
+        const condition = question[key];
+        if (condition === undefined) {
+          continue;
+        }
+        const referenced: string[] = [];
+        conditionQuestionIds(condition, referenced);
+        const multiRefs = [...new Set(referenced.filter((id) => multiIds.has(id)))];
+        if (multiRefs.length === 0) {
+          continue;
+        }
+        ctx.addIssue({
+          code: "custom",
+          path: ["questions", index, key],
+          message:
+            `Question "${question.id}" has ${key} referencing multi question(s) ` +
+            `${multiRefs.map((id) => `"${id}"`).join(", ")}: predicates compare scalar answers, ` +
+            "so a multi selection never matches. Use a multiple-choice or checkbox question for " +
+            "the condition instead (array-aware contains* operators are not implemented yet).",
+        });
+      }
+    }
+  });
 
 // ---------------------------------------------------------------------------
 // L3 — management metadata (starred / changelog)
