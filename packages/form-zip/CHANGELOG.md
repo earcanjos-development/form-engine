@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.6.0](https://github.com/earcanjos-development/form-engine/compare/form-zip-v0.5.1...form-zip-v0.6.0) (2026-12-14)
+
+
+### Chores
+
+* **form-zip:** Synchronize forms versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @earcanjos/form-types bumped from ^0.5.1 to ^0.6.0
+    * @earcanjos/form-media bumped from ^0.5.1 to ^0.6.0
+
 ## [0.5.1](https://github.com/earcanjos-development/form-engine/compare/form-zip-v0.5.0...form-zip-v0.5.1) (2026-12-14)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/earcanjos-development/form-engine/compare/form-types-v0.5.1...form-types-v0.6.0) (2026-12-14)
+
+
+### Features
+
+* **ci:** pack-and-import smoke, root README, docs index, multi guard ([#38](https://github.com/earcanjos-development/form-engine/issues/38)) ([af33245](https://github.com/earcanjos-development/form-engine/commit/af33245960140d8a57e192c1bd97ca154fdab4a8))
+
 ## [0.5.1](https://github.com/earcanjos-development/form-engine/compare/form-types-v0.5.0...form-types-v0.5.1) (2026-12-14)
 
 

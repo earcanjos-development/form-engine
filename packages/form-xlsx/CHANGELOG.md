@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/earcanjos-development/form-engine/compare/form-xlsx-v0.5.1...form-xlsx-v0.6.0) (2026-12-14)
+
+
+### Chores
+
+* **form-xlsx:** Synchronize forms versions
+
 ## [0.5.1](https://github.com/earcanjos-development/form-engine/compare/form-xlsx-v0.5.0...form-xlsx-v0.5.1) (2026-12-14)
 
 
