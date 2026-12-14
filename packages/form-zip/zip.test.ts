@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { unzipSync } from "fflate";
 import {
@@ -246,12 +248,28 @@ describe("parseResponseZip with bare base64 (backward compat)", () => {
 
 const { zipSync, strToU8 } = await import("fflate");
 
+const HOSTILE_RESPONSE = {
+  id: "hostile-1",
+  surveyId: "05-fast",
+  surveyVersion: "1.0.0",
+  answers: {},
+  images: [],
+  startedAt: "2026-09-01T10:05:00.000Z",
+  status: "submitted",
+};
+
+const HOSTILE_SURVEY = {
+  id: "05-fast",
+  version: "1.0.0",
+  title: "Hostile survey",
+  description: "Fixture",
+  questions: [],
+};
+
 function makeZip(entries: Record<string, Uint8Array>): Uint8Array {
   return zipSync({
-    [ZIP_ENTRY_RESPONSE]: strToU8(
-      JSON.stringify({ id: "hostile-1", surveyId: "05-fast", answers: {}, images: [] }),
-    ),
-    [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify({ id: "05-fast", questions: [] })),
+    [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(HOSTILE_RESPONSE)),
+    [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(HOSTILE_SURVEY)),
     ...entries,
   });
 }
@@ -306,6 +324,24 @@ describe("parseResponseZip with hostile archives (L11)", () => {
     // response object escapes to the caller to be saved.
   });
 
+  it("rejects a data entry larger than the 10 MB per-entry cap", async () => {
+    const oversized = {
+      ...HOSTILE_RESPONSE,
+      answers: { q1: "x".repeat(20_000_000) },
+    };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(oversized)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(HOSTILE_SURVEY)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow(/data\/response\.json|too large/);
+  });
+
+  it("imports a normal-sized data entry under the cap", async () => {
+    const bytes = makeZip({});
+    const parsed = await parseResponseZip(bytes);
+    expect(parsed.response.id).toBe("hostile-1");
+  });
+
   it("drops an oversized media entry (decompression-bomb guard) and imports the rest", async () => {
     const bomb = new Uint8Array(MAX_ZIP_MEDIA_ENTRY_BYTES + 1);
     const bytes = makeZip({
@@ -338,10 +374,112 @@ describe("parseResponseZip with hostile archives (L11)", () => {
     expect(parsed.response.images[0].base64).toMatch(/^data:image\/png;base64,/);
   });
 
+  it("rejects a response whose answers contain a non-answer object", async () => {
+    const response = { ...HOSTILE_RESPONSE, answers: { q1: { nested: "object" } } };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(response)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(HOSTILE_SURVEY)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow("response entry is not a survey response");
+  });
+
+  it("rejects a response whose startedAt is not a date string", async () => {
+    const response = { ...HOSTILE_RESPONSE, startedAt: "not-a-date" };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(response)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(HOSTILE_SURVEY)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow("response entry is not a survey response");
+  });
+
+  it("rejects a response whose status is not a known status", async () => {
+    const response = { ...HOSTILE_RESPONSE, status: "archived" };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(response)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(HOSTILE_SURVEY)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow("response entry is not a survey response");
+  });
+
+  it("rejects a survey whose question element is not an object", async () => {
+    const survey = { ...HOSTILE_SURVEY, questions: ["not-a-question"] };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(HOSTILE_RESPONSE)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(survey)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow("survey entry is not a survey definition");
+  });
+
+  it("rejects a survey whose question element has an unknown type", async () => {
+    const survey = {
+      ...HOSTILE_SURVEY,
+      questions: [{ id: "q1", type: "essay", label: "Q1" }],
+    };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(HOSTILE_RESPONSE)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(survey)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow("survey entry is not a survey definition");
+  });
+
   it("accepts a WebP media entry", async () => {
     const webp = [0x52, 0x49, 0x46, 0x46, 0x18, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50];
     const bytes = makeZip({ "media/q1-1.webp": new Uint8Array(webp) });
     const parsed = await parseResponseZip(bytes);
     expect(parsed.response.images[0].mimeType).toBe("image/webp");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Backward compatibility: an archive exported before the wire schemas landed.
+// The fixture has no changelog, bare-base64 legacy images, and a survey with
+// none of the newer optional metadata (schemaVersion, surveySet, locale).
+// ---------------------------------------------------------------------------
+
+describe("legacy archive fixture", () => {
+  const fixture = () =>
+    new Uint8Array(readFileSync(join(import.meta.dirname, "fixtures", "legacy-archive.zip")));
+
+  it("imports an archive produced before the wire schemas existed", async () => {
+    const parsed = await parseResponseZip(fixture());
+
+    expect(parsed.response.id).toBe("legacy-2026-08-01T09-00-00-000Z");
+    expect(parsed.response.surveyId).toBe("05-fast");
+    expect(parsed.response.surveyVersion).toBe("1.0.0");
+    expect(parsed.response.answers).toEqual({ q1: "Brick", q2: 42, q3: true });
+    expect(parsed.response.startedAt).toBeInstanceOf(Date);
+    expect(parsed.response.startedAt.toISOString()).toBe("2026-08-01T09:00:00.000Z");
+    expect(parsed.response.completedAt).toBeUndefined();
+    expect(parsed.response.status).toBe("submitted");
+    expect(parsed.changelog).toBeUndefined();
+
+    expect(parsed.survey.id).toBe("05-fast");
+    expect(parsed.survey.questions.map((question) => question.id)).toEqual([
+      "q1",
+      "q2",
+      "q3",
+      "q20",
+    ]);
+    expect(parsed.survey.createdAt).toBeInstanceOf(Date);
+
+    expect(parsed.response.images).toHaveLength(1);
+    expect(parsed.response.images[0].questionId).toBe("q20");
+    expect(parsed.response.images[0].mimeType).toBe("image/jpeg");
+    expect(parsed.response.images[0].base64).toBe(
+      "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==",
+    );
+  });
+
+  it("round-trips the legacy fixture through buildResponseZip", async () => {
+    const first = await parseResponseZip(fixture());
+    const rebuilt = await buildResponseZip(first.survey, first.response, first.changelog);
+    const second = await parseResponseZip(rebuilt);
+
+    expect(second.response.id).toBe(first.response.id);
+    expect(second.response.answers).toEqual(first.response.answers);
+    expect(second.response.images).toHaveLength(1);
+    expect(second.response.images[0].base64).toBe(first.response.images[0].base64);
+    expect(second.survey.id).toBe(first.survey.id);
+    expect(second.survey.questions).toHaveLength(first.survey.questions.length);
   });
 });

@@ -2,6 +2,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import type { Response, SurveyDefinition } from "@earcanjos/form-types";
 import type { ChangelogEntry } from "@earcanjos/form-types";
 import { MAX_CHANGELOG_ENTRIES } from "@earcanjos/form-types";
+import { ResponseWireSchema, SurveyWireSchema } from "@earcanjos/form-types/wire-schemas";
 import { sniffImageMime } from "@earcanjos/form-media/image-format";
 import { sanitizeFilename } from "@earcanjos/form-media/filename";
 
@@ -25,6 +26,9 @@ export const ZIP_MEDIA_PREFIX = "media/";
 // The per-entry media cap matches images.MAX_IMAGE_BYTES semantics: a photo
 // that passed the picker is at most 5 MB, and ZIP photos are post-compression.
 export const MAX_ZIP_MEDIA_ENTRY_BYTES = 5_000_000;
+// Data entries carry only JSON (photos travel in media/); one huge
+// response.json would otherwise be parsed in memory up to the total cap.
+export const MAX_ZIP_DATA_ENTRY_BYTES = 10_000_000;
 export const MAX_ZIP_ENTRIES = 128;
 export const MAX_ZIP_TOTAL_BYTES = 128_000_000;
 
@@ -123,9 +127,12 @@ export async function parseResponseZip(bytes: Uint8Array): Promise<ParsedRespons
         if (!isDataEntry && !isMediaEntry) {
           return false;
         }
-        // An oversized media entry is dropped before it is ever inflated; a
-        // header that lies about its size still hits the post-extraction cap.
-        if (isMediaEntry && info.originalSize > MAX_ZIP_MEDIA_ENTRY_BYTES) {
+        // An oversized media or data entry is dropped before it is ever
+        // inflated; a header that lies still hits the post-extraction cap.
+        const perEntryLimit = isMediaEntry
+          ? MAX_ZIP_MEDIA_ENTRY_BYTES
+          : MAX_ZIP_DATA_ENTRY_BYTES;
+        if (info.originalSize > perEntryLimit) {
           return false;
         }
         admitted += 1;
@@ -151,14 +158,35 @@ export async function parseResponseZip(bytes: Uint8Array): Promise<ParsedRespons
   if (!surveyEntry) {
     throw new Error(`missing ${ZIP_ENTRY_SURVEY}`);
   }
+  const changelogEntry = files[ZIP_ENTRY_CHANGELOG];
+  for (const [name, entry] of [
+    [ZIP_ENTRY_RESPONSE, responseEntry],
+    [ZIP_ENTRY_SURVEY, surveyEntry],
+    [ZIP_ENTRY_CHANGELOG, changelogEntry],
+  ] as const) {
+    if (entry && entry.length > MAX_ZIP_DATA_ENTRY_BYTES) {
+      throw new Error(`${name} entry too large`);
+    }
+  }
 
-  const response = JSON.parse(strFromU8(responseEntry)) as Response;
-  const survey = JSON.parse(strFromU8(surveyEntry)) as SurveyDefinition;
+  // Both JSON documents are untrusted until the wire schemas accept them:
+  // JSON dates arrive as ISO strings and are normalized back to Date objects.
+  const parsedResponse = ResponseWireSchema.safeParse(JSON.parse(strFromU8(responseEntry)));
+  if (!parsedResponse.success) {
+    throw new Error("response entry is not a survey response");
+  }
+  const response: Response = { ...parsedResponse.data, images: [] };
+
+  const parsedSurvey = SurveyWireSchema.safeParse(JSON.parse(strFromU8(surveyEntry)));
+  if (!parsedSurvey.success) {
+    throw new Error("survey entry is not a survey definition");
+  }
+  // The tolerant wire schema keeps old surveys' optional metadata as-is.
+  const survey = parsedSurvey.data as SurveyDefinition;
 
   // The history entry is optional (archives from older builds lack it) but,
   // like everything inside a hostile archive, validated when present: a lying
   // changelog must not flow into the store.
-  const changelogEntry = files[ZIP_ENTRY_CHANGELOG];
   let changelog: ChangelogEntry[] | undefined;
   if (changelogEntry) {
     const raw: unknown = JSON.parse(strFromU8(changelogEntry));
@@ -186,13 +214,6 @@ export async function parseResponseZip(bytes: Uint8Array): Promise<ParsedRespons
         };
       })
       .slice(-MAX_CHANGELOG_ENTRIES);
-  }
-
-  if (!response || typeof response.id !== "string" || typeof response.surveyId !== "string") {
-    throw new Error("response entry is not a survey response");
-  }
-  if (!survey || typeof survey.id !== "string" || !Array.isArray(survey.questions)) {
-    throw new Error("survey entry is not a survey definition");
   }
 
   // Photos travel as files; the base64 the app stores is rebuilt from them so
