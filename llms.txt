@@ -2,6 +2,7 @@
 
 Framework-free questionnaire/form engine. TypeScript, zero framework deps (no Vue/React).
 Published as `@earcanjos/*` on npm. Source: https://github.com/earcanjos-development/form-engine
+Version 0.6.2 <!-- x-release-please-version -->. All @earcanjos/* packages share this version (linked-versions).
 
 ## Packages
 

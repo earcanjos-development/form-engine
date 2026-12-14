@@ -79,7 +79,13 @@
       "component": "form-pwa"
     },
     "packages/forms": {
-      "component": "forms"
+      "component": "forms",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "/llms.txt"
+        }
+      ]
     }
   },
   "plugins": [
