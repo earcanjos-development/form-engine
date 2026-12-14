@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/earcanjos-development/form-engine/compare/form-types-v0.5.0...form-types-v0.5.1) (2026-12-14)
+
+
+### Chores
+
+* **form-types:** Synchronize forms versions
+
 ## [0.5.0](https://github.com/earcanjos-development/form-engine/compare/form-types-v0.4.0...form-types-v0.5.0) (2026-12-11)
 
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.1](https://github.com/earcanjos-development/form-engine/compare/form-media-v0.5.0...form-media-v0.5.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **release:** fail closed on skipped checks, guard Node image decode, record trust status ([#36](https://github.com/earcanjos-development/form-engine/issues/36)) ([f8f19cc](https://github.com/earcanjos-development/form-engine/commit/f8f19ccb5982264a5decd3fa57bebb8c71edabe1))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @earcanjos/form-types bumped from ^0.5.0 to ^0.5.1
+
 ## [0.5.0](https://github.com/earcanjos-development/form-engine/compare/form-media-v0.4.0...form-media-v0.5.0) (2026-12-11)
 
 

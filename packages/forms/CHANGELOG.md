@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.5.1](https://github.com/earcanjos-development/form-engine/compare/forms-v0.5.0...forms-v0.5.1) (2026-12-14)
+
+
+### Chores
+
+* **forms:** Synchronize forms versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @earcanjos/form-types bumped from ^0.5.0 to ^0.5.1
+    * @earcanjos/form-core bumped from ^0.5.0 to ^0.5.1
+    * @earcanjos/form-media bumped from ^0.5.0 to ^0.5.1
+    * @earcanjos/form-geo bumped from ^0.5.0 to ^0.5.1
+    * @earcanjos/form-zip bumped from ^0.5.0 to ^0.5.1
+    * @earcanjos/form-pdf bumped from ^0.5.0 to ^0.5.1
+    * @earcanjos/form-xlsx bumped from ^0.5.0 to ^0.5.1
+
 ## [0.5.0](https://github.com/earcanjos-development/form-engine/compare/forms-v0.4.0...forms-v0.5.0) (2026-12-11)
 
 
