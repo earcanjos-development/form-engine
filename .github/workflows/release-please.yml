@@ -21,9 +21,13 @@ name: Release Please
 # To check a release PR before merging it: Actions > Checks > Run workflow on
 # its branch. A PR opened with GITHUB_TOKEN starts no pull_request workflows.
 #
-# Branch protection on main: the Release-As push and the release PR need a
-# token allowed there. Add a RELEASE_TOKEN secret (a GitHub App token or a
-# fine-grained PAT with contents and pull requests: write).
+# Branch protection on main: the active ruleset requires ci-result and its
+# only bypass actor is the Repository admin role (RepositoryRole id 5). The
+# Release-As push and the release PR need RELEASE_TOKEN to be a fine-grained
+# PAT of an admin user with contents and pull requests: write. A GitHub App
+# token is an Integration and is not in the bypass list; the github.token
+# fallback cannot push to protected main, so a forced bump without
+# RELEASE_TOKEN fails on a protected-branch rejection.
 
 on:
   push:

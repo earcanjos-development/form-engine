@@ -1,4 +1,5 @@
-// Umbrella package: re-exports every module of the form engine.
+// Umbrella package: re-exports every runtime module of the form engine
+// (the build-side form-pwa is deliberately excluded).
 // Prefer subpath imports for tree-shaking: `@earcanjos/forms/branching`.
 export * from "@earcanjos/form-types";
 export * from "@earcanjos/form-core/branching";
