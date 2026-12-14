@@ -372,6 +372,54 @@ describe("parseResponseZip with hostile archives (L11)", () => {
     expect(parsed.response.images[0].base64).toMatch(/^data:image\/png;base64,/);
   });
 
+  it("rejects a response whose answers contain a non-answer object", async () => {
+    const response = { ...HOSTILE_RESPONSE, answers: { q1: { nested: "object" } } };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(response)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(HOSTILE_SURVEY)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow("response entry is not a survey response");
+  });
+
+  it("rejects a response whose startedAt is not a date string", async () => {
+    const response = { ...HOSTILE_RESPONSE, startedAt: "not-a-date" };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(response)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(HOSTILE_SURVEY)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow("response entry is not a survey response");
+  });
+
+  it("rejects a response whose status is not a known status", async () => {
+    const response = { ...HOSTILE_RESPONSE, status: "archived" };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(response)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(HOSTILE_SURVEY)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow("response entry is not a survey response");
+  });
+
+  it("rejects a survey whose question element is not an object", async () => {
+    const survey = { ...HOSTILE_SURVEY, questions: ["not-a-question"] };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(HOSTILE_RESPONSE)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(survey)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow("survey entry is not a survey definition");
+  });
+
+  it("rejects a survey whose question element has an unknown type", async () => {
+    const survey = {
+      ...HOSTILE_SURVEY,
+      questions: [{ id: "q1", type: "essay", label: "Q1" }],
+    };
+    const bytes = zipSync({
+      [ZIP_ENTRY_RESPONSE]: strToU8(JSON.stringify(HOSTILE_RESPONSE)),
+      [ZIP_ENTRY_SURVEY]: strToU8(JSON.stringify(survey)),
+    });
+    await expect(parseResponseZip(bytes)).rejects.toThrow("survey entry is not a survey definition");
+  });
+
   it("accepts a WebP media entry", async () => {
     const webp = [0x52, 0x49, 0x46, 0x46, 0x18, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50];
     const bytes = makeZip({ "media/q1-1.webp": new Uint8Array(webp) });
