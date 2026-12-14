@@ -54,5 +54,6 @@ and [packages/README.md](packages/README.md).
   rules and the publishing flow
 - [CONCEPTS.md](CONCEPTS.md) — shared domain vocabulary
 - [HANDOFF.md](HANDOFF.md) — current state, traps and open work
+- [docs/INDEX.md](docs/INDEX.md) — every hand-written document with its purpose, audience and status
 - [llms.txt](llms.txt) — package list and every export, for LLM context
 - [docs/solutions/](docs/solutions/) — solved-problem notes
